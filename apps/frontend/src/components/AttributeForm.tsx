@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { DATA_TYPES, type DataType } from "../utils/dataTypes";
 import { EntityForm, type EntityFormProps } from "./EntityForm";
 import { labelClass } from "./formStyles";
@@ -13,6 +14,7 @@ export function AttributeForm({
   onSubmit,
   ...formProps
 }: EntityFormProps<AttributeFormValues>) {
+  const { t } = useTranslation();
   const [dataType, setDataType] = useState<DataType>(initialValues?.dataType ?? "text");
   const typeHintId = useId();
   const typeGroupName = useId();
@@ -22,13 +24,13 @@ export function AttributeForm({
   return (
     <EntityForm
       {...formProps}
-      entityLabel="attribute"
+      copyKey="attributes"
       initialName={initialValues?.name}
-      namePlaceholder="Release year"
+      namePlaceholder={t("attributes.namePlaceholder")}
       onSubmit={(name) => onSubmit({ name, dataType })}
     >
       <fieldset aria-describedby={isChangingType ? typeHintId : undefined}>
-        <legend className={`${labelClass} mb-1.5`}>Type of value</legend>
+        <legend className={`${labelClass} mb-1.5`}>{t("attributes.typeLabel")}</legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {DATA_TYPES.map((option) => {
             const Icon = option.icon;
@@ -56,8 +58,8 @@ export function AttributeForm({
                   className={`mt-0.5 shrink-0 ${isSelected ? "text-accent" : "text-muted"}`}
                 />
                 <span className="flex flex-col">
-                  <span className="text-sm font-medium text-ink">{option.label}</span>
-                  <span className="text-sm text-muted">{option.example}</span>
+                  <span className="text-sm font-medium text-ink">{t(option.labelKey)}</span>
+                  <span className="text-sm text-muted">{t(option.exampleKey)}</span>
                 </span>
               </label>
             );
@@ -65,7 +67,7 @@ export function AttributeForm({
         </div>
         {isChangingType && (
           <p id={typeHintId} className="mt-2 text-sm text-muted">
-            Values already saved on items stay as they are. Check them after changing the type.
+            {t("attributes.typeChangeHint")}
           </p>
         )}
       </fieldset>

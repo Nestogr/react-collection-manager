@@ -5,25 +5,24 @@ export type DataType = Attribute["dataType"];
 
 interface DataTypeOption {
   value: DataType;
-  label: string;
-  example: string;
+  labelKey: string;
+  exampleKey: string;
   icon: LucideIcon;
 }
 
+function option(value: DataType, icon: LucideIcon): DataTypeOption {
+  return {
+    value,
+    labelKey: `dataTypes.${value}.label`,
+    exampleKey: `dataTypes.${value}.example`,
+    icon,
+  };
+}
+
 const DATA_TYPE_OPTIONS: Record<DataType, DataTypeOption> = {
-  text: {
-    value: "text",
-    label: "Text",
-    example: "Words, like a publisher or a condition",
-    icon: Type,
-  },
-  number: {
-    value: "number",
-    label: "Number",
-    example: "Amounts, like a price or a year",
-    icon: Hash,
-  },
-  date: { value: "date", label: "Date", example: "Days, like when you got it", icon: CalendarDays },
+  text: option("text", Type),
+  number: option("number", Hash),
+  date: option("date", CalendarDays),
 };
 
 export const DATA_TYPES = Object.values(DATA_TYPE_OPTIONS);

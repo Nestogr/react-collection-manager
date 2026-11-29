@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { useTranslation } from "react-i18next";
 import { getApiErrorMessage } from "../services/apiClient";
 import { prefersReducedMotion } from "../utils/motion";
 import {
@@ -16,12 +17,15 @@ export interface Entry {
   name: string;
 }
 
-export interface EditableListOptions<T extends Entry, V> {
+export interface ListRequests<T extends Entry, V> {
   load: () => Promise<T[]>;
   create: (values: V) => Promise<T>;
   update: (entry: T, values: V) => Promise<T>;
   remove: (id: number) => Promise<void>;
   isUnchanged: (entry: T, values: V) => boolean;
+}
+
+export interface EditableListOptions<T extends Entry, V> extends ListRequests<T, V> {
   loadErrorMessage: string;
   deleteErrorMessage: string;
 }
@@ -56,6 +60,7 @@ export interface RowState<V, T extends Entry = Entry> {
 type LoadState = { status: "loading" } | { status: "ready" } | { status: "error"; message: string };
 
 export function useEditableList<T extends Entry, V>(options: EditableListOptions<T, V>) {
+  const { t } = useTranslation();
   const [entries, setEntries] = useState<T[]>([]);
   const [loadState, setLoadState] = useState<LoadState>({ status: "loading" });
   const [reloadKey, setReloadKey] = useState(0);
@@ -133,7 +138,7 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
       setEntries((current) => sortByName([...current, created]));
       setMode(IDLE);
       highlightRow(created.id);
-      setAnnouncement(`Added ${created.name}.`);
+      setAnnouncement(t("common.added", { name: created.name }));
     });
     newButtonRef.current?.focus({ preventScroll: true });
   }
@@ -151,7 +156,7 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
       );
       setMode(IDLE);
       highlightRow(entry.id);
-      setAnnouncement(`Saved ${updated.name}.`);
+      setAnnouncement(t("common.saved", { name: updated.name }));
     });
   }
 
@@ -174,7 +179,7 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
 
     flushSync(() => {
       setMode(IDLE);
-      setAnnouncement(`Deleted ${entry.name}.`);
+      setAnnouncement(t("common.deleted", { name: entry.name }));
       if (prefersReducedMotion()) {
         removeEntry(entry.id);
       } else {

@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Attribute } from "shared";
 import type { RowState } from "../hooks/useEditableList";
 import { getDataType } from "../utils/dataTypes";
@@ -10,6 +11,7 @@ interface AttributeRowProps {
 }
 
 export function AttributeRow({ attribute, state }: AttributeRowProps) {
+  const { t } = useTranslation();
   const dataType = getDataType(attribute.dataType);
   const TypeIcon = dataType.icon;
 
@@ -17,20 +19,20 @@ export function AttributeRow({ attribute, state }: AttributeRowProps) {
     <EditableRow
       name={attribute.name}
       state={state}
-      deleteMessage={`Delete “${attribute.name}”? It's removed from every category, and the values saved on items are lost.`}
-      confirmLabel="Delete attribute"
+      deleteMessage={t("attributes.deleteMessage", { name: attribute.name })}
+      confirmLabel={t("attributes.confirmDelete")}
       renderForm={(handlers) => (
         <AttributeForm
           {...handlers}
           initialValues={{ name: attribute.name, dataType: attribute.dataType }}
-          submitLabel="Save changes"
+          submitLabel={t("common.saveChanges")}
         />
       )}
     >
       <p className="font-medium break-words text-ink">{attribute.name}</p>
       <p className="mt-0.5 flex items-center gap-1.5 text-sm text-muted">
         <TypeIcon size={14} aria-hidden="true" className="text-accent" />
-        {dataType.label}
+        {t(dataType.labelKey)}
       </p>
     </EditableRow>
   );

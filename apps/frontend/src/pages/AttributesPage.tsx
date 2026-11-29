@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import type { Attribute } from "shared";
 import {
   createAttribute,
@@ -8,37 +9,38 @@ import {
 import { AttributeForm, type AttributeFormValues } from "../components/AttributeForm";
 import { AttributeRow } from "../components/AttributeRow";
 import { EditableListPage } from "../components/EditableListPage";
-import type { EditableListOptions } from "../hooks/useEditableList";
+import type { ListRequests } from "../hooks/useEditableList";
 
-const OPTIONS: EditableListOptions<Attribute, AttributeFormValues> = {
+const REQUESTS: ListRequests<Attribute, AttributeFormValues> = {
   load: getAttributes,
   create: (values) => createAttribute(values.name, values.dataType),
   update: (attribute, values) => updateAttribute(attribute.id, values.name, values.dataType),
   remove: deleteAttribute,
   isUnchanged: (attribute, values) =>
     attribute.name === values.name && attribute.dataType === values.dataType,
-  loadErrorMessage: "The attributes couldn't be loaded.",
-  deleteErrorMessage: "The attribute wasn't deleted. Try again.",
-};
-
-const COPY = {
-  title: "Attributes",
-  description:
-    "The details you record about each item, like a release year or its condition. Add them to a category to start using them.",
-  newLabel: "New attribute",
-  loading: "Loading attributes…",
-  emptyTitle: "No attributes yet",
-  emptyDescription:
-    "Create the details you want to track, like a release year, a condition or the day you got it.",
-  emptyAction: "Create your first attribute",
 };
 
 export function AttributesPage() {
+  const { t } = useTranslation();
   return (
     <EditableListPage
-      options={OPTIONS}
-      copy={COPY}
-      renderCreateForm={(handlers) => <AttributeForm {...handlers} submitLabel="Add attribute" />}
+      options={{
+        ...REQUESTS,
+        loadErrorMessage: t("attributes.loadError"),
+        deleteErrorMessage: t("attributes.deleteError"),
+      }}
+      copy={{
+        title: t("attributes.title"),
+        description: t("attributes.description"),
+        newLabel: t("attributes.new"),
+        loading: t("attributes.loading"),
+        emptyTitle: t("attributes.emptyTitle"),
+        emptyDescription: t("attributes.emptyDescription"),
+        emptyAction: t("attributes.emptyAction"),
+      }}
+      renderCreateForm={(handlers) => (
+        <AttributeForm {...handlers} submitLabel={t("attributes.add")} />
+      )}
       renderRow={(attribute, state) => <AttributeRow attribute={attribute} state={state} />}
     />
   );

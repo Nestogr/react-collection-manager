@@ -1,5 +1,6 @@
 import { useId, useState, type Ref } from "react";
 import { ImagePlus, X } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { ACCEPTED_IMAGE_TYPES, MAX_IMAGE_BYTES, resolveImageUrl } from "../utils/images";
 import { buttonStyles } from "./buttonStyles";
 import { errorClass, fieldClass, fieldErrorProps, labelClass } from "./formStyles";
@@ -19,6 +20,7 @@ interface ImageFieldProps {
 const NO_IMAGE: ImageValue = { kind: "link", url: "" };
 
 export function ImageField({ value, linkError, linkInputRef, onChange }: ImageFieldProps) {
+  const { t } = useTranslation();
   const [fileError, setFileError] = useState<string | null>(null);
   const fileInputId = useId();
   const linkInputId = useId();
@@ -34,11 +36,11 @@ export function ImageField({ value, linkError, linkInputRef, onChange }: ImageFi
   function chooseFile(file: File | undefined) {
     if (!file) return;
     if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setFileError("Choose a JPG, PNG, WebP or GIF image.");
+      setFileError(t("imageField.wrongType"));
       return;
     }
     if (file.size > MAX_IMAGE_BYTES) {
-      setFileError("Choose an image of 5 MB or less.");
+      setFileError(t("imageField.tooLarge", { maxMb: MAX_IMAGE_BYTES / (1024 * 1024) }));
       return;
     }
     setFileError(null);
@@ -53,14 +55,15 @@ export function ImageField({ value, linkError, linkInputRef, onChange }: ImageFi
   return (
     <fieldset className="flex flex-col gap-2">
       <legend className={`${labelClass} mb-1.5`}>
-        Image <span className="font-normal text-muted">(optional)</span>
+        {t("imageField.label")}{" "}
+        <span className="font-normal text-muted">{t("common.optional")}</span>
       </legend>
 
       <div className="flex flex-wrap items-start gap-4">
         {previewUrl && (
           <img
             src={previewUrl}
-            alt="Preview of the item image"
+            alt={t("imageField.previewAlt")}
             className="size-20 shrink-0 rounded-md border border-rule bg-slate-50 object-cover"
           />
         )}
@@ -72,7 +75,7 @@ export function ImageField({ value, linkError, linkInputRef, onChange }: ImageFi
               className={`${buttonStyles.secondary} cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-accent`}
             >
               <ImagePlus size={16} aria-hidden="true" />
-              {value.kind === "link" ? "Upload image" : "Upload another image"}
+              {value.kind === "link" ? t("imageField.upload") : t("imageField.uploadAnother")}
               <input
                 id={fileInputId}
                 type="file"
@@ -95,7 +98,7 @@ export function ImageField({ value, linkError, linkInputRef, onChange }: ImageFi
                 className={buttonStyles.ghost}
               >
                 <X size={16} aria-hidden="true" />
-                Remove image
+                {t("imageField.remove")}
               </button>
             )}
           </div>
@@ -107,7 +110,7 @@ export function ImageField({ value, linkError, linkInputRef, onChange }: ImageFi
           {value.kind === "link" && (
             <>
               <label htmlFor={linkInputId} className="text-sm text-muted">
-                Or paste a link to an image
+                {t("imageField.linkLabel")}
               </label>
               <input
                 ref={linkInputRef}

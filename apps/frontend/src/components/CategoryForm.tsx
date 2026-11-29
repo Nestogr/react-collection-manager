@@ -1,4 +1,5 @@
 import { useId, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { EntityForm, type EntityFormProps } from "./EntityForm";
 import { Field } from "./Field";
 import { fieldClass } from "./formStyles";
@@ -13,23 +14,24 @@ export function CategoryForm({
   onSubmit,
   ...formProps
 }: EntityFormProps<CategoryFormValues>) {
+  const { t } = useTranslation();
   const [description, setDescription] = useState(initialValues?.description ?? "");
   const descriptionId = useId();
 
   return (
     <EntityForm
       {...formProps}
-      entityLabel="category"
+      copyKey="categories"
       initialName={initialValues?.name}
-      namePlaceholder="Vinyl records"
+      namePlaceholder={t("categories.namePlaceholder")}
       onSubmit={(name) => onSubmit({ name, description: description.trim() || null })}
     >
-      <Field id={descriptionId} label="Description" optional>
+      <Field id={descriptionId} label={t("common.description")} optional>
         <textarea
           id={descriptionId}
           rows={2}
           value={description}
-          placeholder="What belongs in this category?"
+          placeholder={t("categories.descriptionPlaceholder")}
           onChange={(event) => setDescription(event.target.value)}
           className={`${fieldClass} resize-y`}
         />

@@ -1,5 +1,6 @@
 import { useState, type Ref } from "react";
 import { Link } from "react-router";
+import { Trans, useTranslation } from "react-i18next";
 import type { Attribute } from "shared";
 import { getApiErrorMessage } from "../services/apiClient";
 import { getAttributes } from "../services/attribute.service";
@@ -52,10 +53,11 @@ export function CategoryAttributesPanel({
   panelRef,
   onClose,
 }: CategoryAttributesPanelProps) {
+  const { t } = useTranslation();
   const { state: panel, retry } = useAsync(
     String(categoryId),
     () => loadPanelData(categoryId),
-    "The attributes couldn't be loaded."
+    t("categoryAttributes.loadError")
   );
   const [changes, setChanges] = useState<Record<number, Assignment | null>>({});
   const [pendingIds, setPendingIds] = useState<number[]>([]);
@@ -86,7 +88,12 @@ export function CategoryAttributesPanel({
       setAnnouncement(doneMessage);
     } catch (requestError) {
       setAssignment(attribute.id, previous);
-      setError(getApiErrorMessage(requestError, `${attribute.name} wasn't updated. Try again.`));
+      setError(
+        getApiErrorMessage(
+          requestError,
+          t("categoryAttributes.updateError", { name: attribute.name })
+        )
+      );
     } finally {
       setPendingIds((ids) => ids.filter((pendingId) => pendingId !== attribute.id));
     }
@@ -98,14 +105,14 @@ export function CategoryAttributesPanel({
         attribute,
         undefined,
         () => unassignCategoryAttribute(categoryId, attribute.id),
-        `${attribute.name} removed from ${categoryName}.`
+        t("categoryAttributes.removed", { name: attribute.name, category: categoryName })
       );
     } else {
       void applyChange(
         attribute,
         { required: false },
         () => assignCategoryAttribute(categoryId, attribute.id, false),
-        `${attribute.name} added to ${categoryName}.`
+        t("categoryAttributes.added", { name: attribute.name, category: categoryName })
       );
     }
   }
@@ -116,7 +123,9 @@ export function CategoryAttributesPanel({
       attribute,
       { required },
       () => updateCategoryAttribute(categoryId, attribute.id, required),
-      `${attribute.name} is now ${required ? "required" : "optional"}.`
+      t(required ? "categoryAttributes.nowRequired" : "categoryAttributes.nowOptional", {
+        name: attribute.name,
+      })
     );
   }
 
@@ -125,18 +134,18 @@ export function CategoryAttributesPanel({
       id={id}
       ref={panelRef}
       tabIndex={-1}
-      aria-label={`Attributes of ${categoryName}`}
+      aria-label={t("categories.attributesOf", { name: categoryName })}
       className="mt-4 rounded-md border border-rule bg-slate-50 p-4 focus:outline-none motion-safe:animate-fade-in"
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="max-w-prose">
-          <h3 className="text-sm font-semibold text-ink">Attributes</h3>
+          <h3 className="text-sm font-semibold text-ink">{t("categoryAttributes.title")}</h3>
           <p className="mt-0.5 text-sm text-muted">
-            Choose what items in {categoryName} record. Changes save right away.
+            {t("categoryAttributes.hint", { category: categoryName })}
           </p>
         </div>
         <button type="button" onClick={onClose} className={buttonStyles.secondary}>
-          Done
+          {t("common.done")}
         </button>
       </div>
 
@@ -144,7 +153,9 @@ export function CategoryAttributesPanel({
         {announcement}
       </p>
 
-      {panel.status === "loading" && <p className="mt-3 text-sm text-muted">Loading attributes…</p>}
+      {panel.status === "loading" && (
+        <p className="mt-3 text-sm text-muted">{t("categoryAttributes.loading")}</p>
+      )}
 
       {panel.status === "error" && (
         <div className="mt-3">
@@ -154,11 +165,10 @@ export function CategoryAttributesPanel({
 
       {panel.status === "ready" && panel.data.attributes.length === 0 && (
         <p className="mt-3 text-sm text-muted">
-          There are no attributes yet.{" "}
-          <Link to="/attributes" className={linkClass}>
-            Create one on the Attributes page
-          </Link>
-          .
+          <Trans
+            i18nKey="categoryAttributes.empty"
+            components={{ a: <Link to="/attributes" className={linkClass} /> }}
+          />
         </p>
       )}
 
@@ -187,7 +197,7 @@ export function CategoryAttributesPanel({
                   </span>
                   <span className="flex items-center gap-1 text-sm text-muted">
                     <TypeIcon size={14} aria-hidden="true" />
-                    {dataType.label}
+                    {t(dataType.labelKey)}
                   </span>
                 </label>
                 {assignment && (
@@ -199,7 +209,7 @@ export function CategoryAttributesPanel({
                       onChange={() => toggleRequired(attribute)}
                       className={checkboxClass}
                     />
-                    Required
+                    {t("categoryAttributes.required")}
                   </label>
                 )}
               </li>

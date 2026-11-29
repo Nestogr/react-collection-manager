@@ -1,3 +1,4 @@
+import { useTranslation } from "react-i18next";
 import { buttonStyles } from "./buttonStyles";
 
 interface RetryAlertProps {
@@ -7,6 +8,7 @@ interface RetryAlertProps {
 }
 
 export function RetryAlert({ message, onRetry, compact = false }: RetryAlertProps) {
+  const { t } = useTranslation();
   return (
     <div
       role="alert"
@@ -18,7 +20,7 @@ export function RetryAlert({ message, onRetry, compact = false }: RetryAlertProp
     >
       <p className={compact ? "text-sm text-ink" : "text-ink"}>{message}</p>
       <button type="button" onClick={onRetry} className={buttonStyles.secondary}>
-        Try again
+        {t("common.tryAgain")}
       </button>
     </div>
   );

@@ -1,5 +1,6 @@
 import type { Ref } from "react";
 import { Pencil, Trash2 } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { buttonStyles } from "./buttonStyles";
 
 interface RowActionsProps {
@@ -19,6 +20,7 @@ export function RowActions({
   onEdit,
   onDelete,
 }: RowActionsProps) {
+  const { t } = useTranslation();
   return (
     <div className="flex shrink-0 gap-1">
       <button
@@ -27,10 +29,10 @@ export function RowActions({
         disabled={disabled}
         onClick={onEdit}
         className={buttonStyles.ghost}
-        aria-label={`Edit ${name}`}
+        aria-label={t("common.editName", { name })}
       >
         <Pencil size={16} aria-hidden="true" />
-        Edit
+        {t("common.edit")}
       </button>
       <button
         ref={deleteButtonRef}
@@ -38,10 +40,10 @@ export function RowActions({
         disabled={disabled}
         onClick={onDelete}
         className={buttonStyles.ghostDanger}
-        aria-label={`Delete ${name}`}
+        aria-label={t("common.deleteName", { name })}
       >
         <Trash2 size={16} aria-hidden="true" />
-        Delete
+        {t("common.delete")}
       </button>
     </div>
   );

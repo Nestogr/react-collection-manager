@@ -2,11 +2,13 @@ import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Outlet } from "react-router";
 import { Menu } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import { useMediaQuery } from "../hooks/useMediaQuery";
 import { Footer } from "./Footer";
 import { Sidebar } from "./Sidebar";
 
 export function MainLayout() {
+  const { t } = useTranslation();
   const isDesktop = useMediaQuery("(min-width: 768px)");
   const [isMenuOpen, setIsMenuOpen] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
@@ -39,14 +41,14 @@ export function MainLayout() {
             ref={menuButtonRef}
             type="button"
             onClick={openMenu}
-            aria-label="Open menu"
+            aria-label={t("layout.openMenu")}
             aria-expanded={isDrawerOpen}
             aria-controls={navId}
             className="rounded-lg p-2 text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-accent"
           >
             <Menu aria-hidden="true" />
           </button>
-          <span className="font-semibold text-ink">Collection Manager</span>
+          <span className="font-semibold text-ink">{t("layout.appName")}</span>
         </header>
       )}
 

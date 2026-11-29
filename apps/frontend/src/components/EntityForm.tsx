@@ -1,4 +1,5 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
+import { useTranslation } from "react-i18next";
 import { getApiErrorMessage } from "../services/apiClient";
 import type { FormHandlers } from "../hooks/useEditableList";
 import { buttonStyles } from "./buttonStyles";
@@ -10,8 +11,10 @@ export interface EntityFormProps<V> extends FormHandlers<V> {
   submitLabel: string;
 }
 
+export type EntityCopyKey = "categories" | "attributes" | "items";
+
 interface EntityFormBaseProps {
-  entityLabel: string;
+  copyKey: EntityCopyKey;
   initialName: string | undefined;
   namePlaceholder: string;
   submitLabel: string;
@@ -28,7 +31,7 @@ interface EntityFormBaseProps {
 const NAME_MAX_LENGTH = 100;
 
 export function EntityForm({
-  entityLabel,
+  copyKey,
   initialName,
   namePlaceholder,
   submitLabel,
@@ -41,6 +44,7 @@ export function EntityForm({
   onCancel,
   children,
 }: EntityFormBaseProps) {
+  const { t } = useTranslation();
   const [name, setName] = useState(initialName ?? "");
   const [nameError, setNameError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
@@ -57,13 +61,12 @@ export function EntityForm({
     const trimmedName = name.trim();
 
     if (!trimmedName) {
-      rejectName(`Give the ${entityLabel} a name.`);
+      rejectName(t(`${copyKey}.nameRequired`));
       return;
     }
     if (isNameTaken(trimmedName)) {
       rejectName(
-        describeDuplicate?.(trimmedName) ??
-          `Another ${entityLabel} is already called "${trimmedName}". Choose a different name.`
+        describeDuplicate?.(trimmedName) ?? t(`${copyKey}.nameTaken`, { name: trimmedName })
       );
       return;
     }
@@ -75,7 +78,7 @@ export function EntityForm({
     try {
       await onSubmit(trimmedName);
     } catch (error) {
-      setSubmitError(getApiErrorMessage(error, `The ${entityLabel} wasn't saved. Try again.`));
+      setSubmitError(getApiErrorMessage(error, t(`${copyKey}.saveError`)));
     }
   }
 
@@ -92,7 +95,7 @@ export function EntityForm({
       noValidate
       className="flex flex-col gap-5"
     >
-      <Field id={nameId} label="Name" error={nameError}>
+      <Field id={nameId} label={t("common.name")} error={nameError}>
         <input
           ref={nameRef}
           id={nameId}
@@ -119,7 +122,7 @@ export function EntityForm({
 
       <div className="flex flex-wrap gap-2">
         <button type="submit" disabled={isSaving} className={buttonStyles.primary}>
-          {isSaving ? "Saving…" : submitLabel}
+          {isSaving ? t("common.saving") : submitLabel}
         </button>
         <button
           type="button"
@@ -127,7 +130,7 @@ export function EntityForm({
           onClick={onCancel}
           className={buttonStyles.secondary}
         >
-          Cancel
+          {t("common.cancel")}
         </button>
       </div>
     </form>

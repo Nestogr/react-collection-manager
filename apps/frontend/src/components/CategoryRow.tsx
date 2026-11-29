@@ -1,6 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { ListChecks } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { Category } from "shared";
 import type { RowState } from "../hooks/useEditableList";
 import { buttonStyles } from "./buttonStyles";
@@ -15,6 +16,7 @@ interface CategoryRowProps {
 }
 
 export function CategoryRow({ category, state }: CategoryRowProps) {
+  const { t } = useTranslation();
   const [isManagingAttributes, setIsManagingAttributes] = useState(false);
   const [hasOpenedAttributes, setHasOpenedAttributes] = useState(false);
   const attributesButtonRef = useRef<HTMLButtonElement>(null);
@@ -38,13 +40,13 @@ export function CategoryRow({ category, state }: CategoryRowProps) {
     <EditableRow
       name={category.name}
       state={state}
-      deleteMessage={`Delete “${category.name}”? Every item in this category is deleted with it.`}
-      confirmLabel="Delete category"
+      deleteMessage={t("categories.deleteMessage", { name: category.name })}
+      confirmLabel={t("categories.confirmDelete")}
       renderForm={(handlers) => (
         <CategoryForm
           {...handlers}
           initialValues={{ name: category.name, description: category.description }}
-          submitLabel="Save changes"
+          submitLabel={t("common.saveChanges")}
         />
       )}
       extraAction={
@@ -54,11 +56,11 @@ export function CategoryRow({ category, state }: CategoryRowProps) {
           onClick={isManagingAttributes ? closeAttributes : openAttributes}
           aria-expanded={isManagingAttributes}
           aria-controls={panelId}
-          aria-label={`Attributes of ${category.name}`}
+          aria-label={t("categories.attributesOf", { name: category.name })}
           className={buttonStyles.ghost}
         >
           <ListChecks size={16} aria-hidden="true" />
-          Attributes
+          {t("categories.attributes")}
         </button>
       }
       panel={
@@ -81,7 +83,7 @@ export function CategoryRow({ category, state }: CategoryRowProps) {
           {category.description}
         </p>
       ) : (
-        <p className="mt-0.5 text-sm text-slate-400">No description</p>
+        <p className="mt-0.5 text-sm text-slate-400">{t("categories.noDescription")}</p>
       )}
     </EditableRow>
   );

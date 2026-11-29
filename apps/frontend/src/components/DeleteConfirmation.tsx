@@ -1,4 +1,5 @@
 import type { Ref } from "react";
+import { useTranslation } from "react-i18next";
 import { Collapse } from "./Collapse";
 import { buttonStyles } from "./buttonStyles";
 import { errorClass } from "./formStyles";
@@ -26,12 +27,13 @@ export function DeleteConfirmation({
   onConfirm,
   onCancel,
 }: DeleteConfirmationProps) {
+  const { t } = useTranslation();
   return (
     <Collapse open={open}>
       <div className="pt-4">
         <div
           role="group"
-          aria-label={`Confirm deleting ${name}`}
+          aria-label={t("common.confirmDeleteName", { name })}
           className="flex flex-col gap-3 rounded-md border border-red-200 bg-red-50 p-4"
         >
           <p className="text-sm text-ink">{message}</p>
@@ -47,7 +49,7 @@ export function DeleteConfirmation({
               onClick={onConfirm}
               className={buttonStyles.danger}
             >
-              {isDeleting ? "Deleting…" : confirmLabel}
+              {isDeleting ? t("common.deleting") : confirmLabel}
             </button>
             <button
               ref={cancelButtonRef}
@@ -56,7 +58,7 @@ export function DeleteConfirmation({
               onClick={onCancel}
               className={buttonStyles.secondary}
             >
-              Keep it
+              {t("common.keepIt")}
             </button>
           </div>
         </div>

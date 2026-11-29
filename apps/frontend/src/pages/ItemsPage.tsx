@@ -1,5 +1,6 @@
 import { useId, useState } from "react";
 import { Link } from "react-router";
+import { useTranslation } from "react-i18next";
 import type { Category, Item } from "shared";
 import { getCategories } from "../services/category.service";
 import { createItem, deleteItem, getItems, updateItem } from "../services/item.service";
@@ -11,9 +12,9 @@ import { RetryAlert } from "../components/RetryAlert";
 import { buttonStyles } from "../components/buttonStyles";
 import { controlClass, labelClass } from "../components/formStyles";
 import { useAsync } from "../hooks/useAsync";
-import type { EditableListOptions } from "../hooks/useEditableList";
+import type { ListRequests } from "../hooks/useEditableList";
 
-const OPTIONS: EditableListOptions<Item, ItemFormValues> = {
+const REQUESTS: ListRequests<Item, ItemFormValues> = {
   load: getItems,
   create: ({ input }) => createItem(input),
   update: (item, { input }) => updateItem(item.id, input),
@@ -25,18 +26,13 @@ const OPTIONS: EditableListOptions<Item, ItemFormValues> = {
     item.image === input.image &&
     input.imageFile === null &&
     !attributesChanged,
-  loadErrorMessage: "The items couldn't be loaded.",
-  deleteErrorMessage: "The item wasn't deleted. Try again.",
 };
 
 const NO_CATEGORIES: Category[] = [];
 
 export function ItemsPage() {
-  const { state, retry } = useAsync(
-    "categories",
-    getCategories,
-    "The categories couldn't be loaded."
-  );
+  const { t } = useTranslation();
+  const { state, retry } = useAsync("categories", getCategories, t("items.categoriesLoadError"));
   const [filterCategoryId, setFilterCategoryId] = useState<number | null>(null);
   const filterId = useId();
 
@@ -48,7 +44,7 @@ export function ItemsPage() {
   if (state.status === "loading") {
     blocker = (
       <p aria-live="polite" className="text-muted">
-        Loading items…
+        {t("items.loading")}
       </p>
     );
   } else if (state.status === "error") {
@@ -56,11 +52,11 @@ export function ItemsPage() {
   } else if (categories.length === 0) {
     blocker = (
       <EmptyState
-        title="Create a category first"
-        description="Every item belongs to a category, like vinyl records or comics. Once you have one, you can start adding items."
+        title={t("items.noCategoriesTitle")}
+        description={t("items.noCategoriesDescription")}
         action={
           <Link to="/categories" className={buttonStyles.primary}>
-            Go to categories
+            {t("items.goToCategories")}
           </Link>
         }
       />
@@ -69,25 +65,29 @@ export function ItemsPage() {
 
   return (
     <EditableListPage
-      options={OPTIONS}
+      options={{
+        ...REQUESTS,
+        loadErrorMessage: t("items.loadError"),
+        deleteErrorMessage: t("items.deleteError"),
+      }}
       copy={{
-        title: "Items",
-        description: "Everything in your collection, with the details its category records.",
-        newLabel: "New item",
-        loading: "Loading items…",
-        emptyTitle: "No items yet",
-        emptyDescription: "Add the first thing in your collection.",
-        emptyAction: "Add your first item",
+        title: t("items.title"),
+        description: t("items.description"),
+        newLabel: t("items.new"),
+        loading: t("items.loading"),
+        emptyTitle: t("items.emptyTitle"),
+        emptyDescription: t("items.emptyDescription"),
+        emptyAction: t("items.emptyAction"),
       }}
       blocker={blocker}
       filter={{
         matches:
           filterCategoryId === null ? undefined : (item) => item.categoryId === filterCategoryId,
-        emptyMessage: `There are no items in ${filterName} yet.`,
+        emptyMessage: t("items.filterEmpty", { category: filterName }),
         controls: (
           <div className="flex items-center gap-2">
             <label htmlFor={filterId} className={labelClass}>
-              Show
+              {t("items.filterLabel")}
             </label>
             <select
               id={filterId}
@@ -97,7 +97,7 @@ export function ItemsPage() {
               }
               className={controlClass}
             >
-              <option value="">All categories</option>
+              <option value="">{t("items.allCategories")}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.id}>
                   {category.name}
@@ -112,7 +112,7 @@ export function ItemsPage() {
           {...handlers}
           categories={categories}
           defaultCategoryId={filterCategoryId ?? undefined}
-          submitLabel="Add item"
+          submitLabel={t("items.add")}
         />
       )}
       renderRow={(item, rowState) => (

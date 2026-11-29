@@ -1,5 +1,6 @@
 import { useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
+import { useTranslation } from "react-i18next";
 import type { Entry, FormHandlers, RowState } from "../hooks/useEditableList";
 import { useHighlight } from "../hooks/useHighlight";
 import { Collapse } from "./Collapse";
@@ -35,6 +36,7 @@ export function EditableRow<V, T extends Entry>({
   panel,
   children,
 }: EditableRowProps<V, T>) {
+  const { t } = useTranslation();
   const rowRef = useRef<HTMLDivElement>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);
@@ -71,7 +73,7 @@ export function EditableRow<V, T extends Entry>({
         <div ref={rowRef} className={`px-5 py-4 ${isEditing ? "bg-slate-50" : ""}`}>
           {isEditing ? (
             <div className="py-1 motion-safe:animate-fade-in">
-              <h2 className="sr-only">Edit {name}</h2>
+              <h2 className="sr-only">{t("common.editName", { name })}</h2>
               <RowForm
                 render={renderForm}
                 isSaving={state.isBusy}

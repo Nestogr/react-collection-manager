@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router";
+import { Trans, useTranslation } from "react-i18next";
 import type { Category, Item } from "shared";
 import { useAsync } from "../hooks/useAsync";
 import type { FormHandlers } from "../hooks/useEditableList";
@@ -49,6 +50,7 @@ export function ItemForm({
   onSubmit,
   ...formProps
 }: ItemFormProps) {
+  const { t } = useTranslation();
   const [categoryId, setCategoryId] = useState(
     item?.categoryId ?? defaultCategoryId ?? categories[0]!.id
   );
@@ -67,12 +69,12 @@ export function ItemForm({
   const fieldsQuery = useAsync(
     String(categoryId),
     async () => sortBy(await getCategoryAttributes(categoryId), (field) => field.attributeName),
-    "The details for this category couldn't be loaded."
+    t("items.fieldsLoadError")
   );
   const savedQuery = useAsync(
     item ? String(item.id) : null,
     () => getItemAttributeValueMap(item?.id ?? 0),
-    "This item's details couldn't be loaded."
+    t("items.valuesLoadError")
   );
 
   const categoryName = categories.find((entry) => entry.id === categoryId)?.name ?? "";
@@ -112,10 +114,11 @@ export function ItemForm({
     for (const field of fields) {
       const value = valueOf(field.attributeId).trim();
       if (inputRefs.current.get(field.attributeId)?.validity.badInput) {
-        errors[field.attributeId] =
-          `Enter a valid ${field.attributeDataType} for ${field.attributeName}.`;
+        errors[field.attributeId] = t(`items.invalidValue.${field.attributeDataType}`, {
+          name: field.attributeName,
+        });
       } else if (field.required && value === "") {
-        errors[field.attributeId] = `${field.attributeName} is required.`;
+        errors[field.attributeId] = t("items.valueRequired", { name: field.attributeName });
       }
     }
     setFieldErrors(errors);
@@ -166,18 +169,16 @@ export function ItemForm({
   return (
     <EntityForm
       {...formProps}
-      entityLabel="item"
+      copyKey="items"
       initialName={item?.name}
-      namePlaceholder="Abbey Road"
+      namePlaceholder={t("items.namePlaceholder")}
       nameMaxLength={ITEM_NAME_MAX_LENGTH}
       isNameTaken={(name) => isNameTaken(name, (entry) => entry.categoryId === categoryId)}
-      describeDuplicate={(name) =>
-        `There's already an item called "${name}" in ${categoryName}. Choose a different name.`
-      }
+      describeDuplicate={(name) => t("items.nameTaken", { name, category: categoryName })}
       validate={validate}
       onSubmit={handleSubmit}
     >
-      <Field id={categoryFieldId} label="Category">
+      <Field id={categoryFieldId} label={t("items.category")}>
         <select
           id={categoryFieldId}
           value={categoryId}
@@ -195,25 +196,25 @@ export function ItemForm({
         </select>
         {categoryChanged && savedValues !== null && savedValues.size > 0 && (
           <p className="text-sm text-muted">
-            Details that {categoryName} doesn't use are removed when you save.
+            {t("items.categoryChangeHint", { category: categoryName })}
           </p>
         )}
       </Field>
 
       <fieldset className="flex flex-col gap-3">
-        <legend className={`${labelClass} mb-1.5`}>Details</legend>
+        <legend className={`${labelClass} mb-1.5`}>{t("items.details")}</legend>
 
         {loadError ? (
           <RetryAlert message={loadError.message} onRetry={loadError.retry} compact />
         ) : fields === null || savedValues === null ? (
-          <p className="text-sm text-muted">Loading details…</p>
+          <p className="text-sm text-muted">{t("items.detailsLoading")}</p>
         ) : fields.length === 0 ? (
           <p className="text-sm text-muted">
-            {categoryName} doesn't record any details yet. Choose them from{" "}
-            <Link to="/categories" className={linkClass}>
-              the Categories page
-            </Link>
-            .
+            <Trans
+              i18nKey="items.noDetails"
+              values={{ category: categoryName }}
+              components={{ a: <Link to="/categories" className={linkClass} /> }}
+            />
           </p>
         ) : (
           <AttributeFields
@@ -228,14 +229,12 @@ export function ItemForm({
 
         {triedBeforeReady && !isReady && (
           <p role="alert" className={errorClass}>
-            {loadError
-              ? "The details above couldn't be loaded. Try again, then save."
-              : "Wait until the details finish loading, then save again."}
+            {loadError ? t("items.detailsFailedBeforeSave") : t("items.detailsStillLoading")}
           </p>
         )}
       </fieldset>
 
-      <Field id={descriptionId} label="Description" optional>
+      <Field id={descriptionId} label={t("common.description")} optional>
         <textarea
           id={descriptionId}
           rows={2}
@@ -247,7 +246,7 @@ export function ItemForm({
 
       <ImageField
         value={image}
-        linkError={imageLinkInvalid ? "Enter a full link, starting with https://." : null}
+        linkError={imageLinkInvalid ? t("items.imageLinkInvalid") : null}
         linkInputRef={imageLinkRef}
         onChange={(next) => {
           setImage(next);

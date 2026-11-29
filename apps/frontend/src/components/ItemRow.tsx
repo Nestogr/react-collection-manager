@@ -1,4 +1,5 @@
 import { Folder } from "lucide-react";
+import { useTranslation } from "react-i18next";
 import type { Category, Item } from "shared";
 import type { RowState } from "../hooks/useEditableList";
 import { resolveImageUrl } from "../utils/images";
@@ -13,14 +14,20 @@ interface ItemRowProps {
 }
 
 export function ItemRow({ item, categoryName, categories, state }: ItemRowProps) {
+  const { t } = useTranslation();
   return (
     <EditableRow
       name={item.name}
       state={state}
-      deleteMessage={`Delete “${item.name}”? Its saved details are deleted too.`}
-      confirmLabel="Delete item"
+      deleteMessage={t("items.deleteMessage", { name: item.name })}
+      confirmLabel={t("items.confirmDelete")}
       renderForm={(handlers) => (
-        <ItemForm {...handlers} item={item} categories={categories} submitLabel="Save changes" />
+        <ItemForm
+          {...handlers}
+          item={item}
+          categories={categories}
+          submitLabel={t("common.saveChanges")}
+        />
       )}
     >
       <div className="flex gap-4">
