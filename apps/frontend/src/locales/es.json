@@ -25,7 +25,7 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "language": "Idioma",
-    "copyright": "Copyright © {{year}}"
+    "copyright": "© {{year}} {{appName}}"
   },
   "nav": {
     "home": "Inicio",

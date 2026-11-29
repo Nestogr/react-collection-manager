@@ -3,7 +3,9 @@ import { flushSync } from "react-dom";
 import { Outlet } from "react-router";
 import { Menu } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { buttonStyles } from "../components/buttonStyles";
 import { useMediaQuery } from "../hooks/useMediaQuery";
+import { Brand } from "./Brand";
 import { Footer } from "./Footer";
 import { Sidebar } from "./Sidebar";
 
@@ -34,9 +36,9 @@ export function MainLayout() {
   }
 
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-screen flex-col md:flex-row">
       {!isDesktop && (
-        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-gray-400 bg-gray-50 px-2">
+        <header className="sticky top-0 z-20 flex h-14 items-center gap-2 border-b border-rule bg-slate-50 px-2">
           <button
             ref={menuButtonRef}
             type="button"
@@ -44,37 +46,36 @@ export function MainLayout() {
             aria-label={t("layout.openMenu")}
             aria-expanded={isDrawerOpen}
             aria-controls={navId}
-            className="rounded-lg p-2 text-gray-900 hover:bg-gray-100 focus-visible:outline-2 focus-visible:outline-accent"
+            className={buttonStyles.icon}
           >
-            <Menu aria-hidden="true" />
+            <Menu size={20} aria-hidden="true" />
           </button>
-          <span className="font-semibold text-ink">{t("layout.appName")}</span>
+          <Brand />
         </header>
       )}
 
-      <div className="flex flex-1">
-        <Sidebar
-          id={navId}
-          isDrawer={!isDesktop}
-          isOpen={isDesktop || isMenuOpen}
-          firstLinkRef={firstLinkRef}
-          onClose={closeMenu}
-          onNavigate={handleNavigate}
+      <Sidebar
+        id={navId}
+        isDrawer={!isDesktop}
+        isOpen={isDesktop || isMenuOpen}
+        firstLinkRef={firstLinkRef}
+        onClose={closeMenu}
+        onNavigate={handleNavigate}
+      />
+      {isDrawerOpen && (
+        <div
+          aria-hidden="true"
+          onClick={closeMenu}
+          className="fixed inset-0 z-30 bg-ink/40 motion-safe:animate-fade-in"
         />
-        {isDrawerOpen && (
-          <div
-            aria-hidden="true"
-            onClick={closeMenu}
-            className="fixed inset-0 z-30 bg-ink/40 motion-safe:animate-fade-in"
-          />
-        )}
-        <main ref={mainRef} tabIndex={-1} className="min-w-0 flex-1 focus:outline-none">
-          <div className="mx-auto max-w-4xl p-4 md:p-6">
-            <Outlet />
-          </div>
+      )}
+
+      <div className="mx-auto flex w-full min-w-0 max-w-4xl flex-1 flex-col px-4 md:px-6">
+        <main ref={mainRef} tabIndex={-1} className="flex-1 py-6 focus:outline-none md:py-10">
+          <Outlet />
         </main>
+        <Footer />
       </div>
-      <Footer />
     </div>
   );
 }

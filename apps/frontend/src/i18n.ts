@@ -22,9 +22,12 @@ void i18n
     detection: { order: ["localStorage", "navigator"], caches: ["localStorage"] },
   });
 
-i18n.on("languageChanged", (language) => {
-  document.documentElement.lang = language;
-});
-document.documentElement.lang = i18n.resolvedLanguage ?? "en";
+function syncDocument() {
+  document.documentElement.lang = i18n.resolvedLanguage ?? "en";
+  document.title = i18n.t("layout.appName");
+}
+
+i18n.on("languageChanged", syncDocument);
+syncDocument();
 
 export default i18n;
