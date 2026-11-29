@@ -1,1 +1,23 @@
 @import "tailwindcss";
+
+@theme {
+  --color-ink: #1c2430;
+  --color-muted: #5b6573;
+  --color-rule: #d4d8de;
+  --color-accent: #2b5d6b;
+  --color-accent-strong: #214954;
+  --color-danger: #a33a2b;
+
+  --animate-fade-in: fade-in 180ms ease-out;
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}

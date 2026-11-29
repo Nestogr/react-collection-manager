@@ -6,9 +6,11 @@ export const MainLayout = () => {
     <div className="h-screen flex flex-col">
       <div className="flex-1 flex">
         <Sidebar />
-        <div className="max-w-4xl mx-auto p-6">
-          <Outlet />
-        </div>
+        <main className="flex-1 min-w-0">
+          <div className="max-w-4xl mx-auto p-6">
+            <Outlet />
+          </div>
+        </main>
       </div>
       <Footer />
     </div>
