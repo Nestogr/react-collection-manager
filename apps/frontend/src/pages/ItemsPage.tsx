@@ -3,10 +3,6 @@ import { Link } from "react-router";
 import type { Category, Item } from "shared";
 import { getCategories } from "../services/category.service";
 import { createItem, deleteItem, getItems, updateItem } from "../services/item.service";
-import {
-  assignItemAttributeValues,
-  syncItemAttributeValues,
-} from "../services/item-attribute-value.service";
 import { EditableListPage } from "../components/EditableListPage";
 import { EmptyState } from "../components/EmptyState";
 import { ItemForm, type ItemFormValues } from "../components/ItemForm";
@@ -19,24 +15,23 @@ import type { EditableListOptions } from "../hooks/useEditableList";
 
 const OPTIONS: EditableListOptions<Item, ItemFormValues> = {
   load: getItems,
-  create: async (values) => {
-    const item = await createItem(values.name, values.categoryId, values.description, values.image);
-    try {
-      await assignItemAttributeValues(item.id, values.attributeValues);
-    } catch (error) {
-      await deleteItem(item.id).catch(() => undefined);
-      throw error;
-    }
-    return item;
-  },
-  update: async (item, values) => {
-    await syncItemAttributeValues(
+  create: (values) =>
+    createItem(
+      values.name,
+      values.categoryId,
+      values.description,
+      values.image,
+      values.attributeValues
+    ),
+  update: (item, values) =>
+    updateItem(
       item.id,
-      values.attributeValues,
-      item.categoryId !== values.categoryId
-    );
-    return updateItem(item.id, values.name, values.categoryId, values.description, values.image);
-  },
+      values.name,
+      values.categoryId,
+      values.description,
+      values.image,
+      values.attributeValues
+    ),
   remove: deleteItem,
   isUnchanged: (item, values) =>
     item.name === values.name &&

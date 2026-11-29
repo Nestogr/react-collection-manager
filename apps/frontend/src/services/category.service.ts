@@ -11,10 +11,7 @@ export async function getCategoryById(id: number): Promise<Category> {
   return response.data;
 }
 
-export async function createCategory(
-  name: string,
-  description: string | null
-): Promise<Category> {
+export async function createCategory(name: string, description: string | null): Promise<Category> {
   const response = await apiClient.post<Category>("/categories", { name, description });
   return response.data;
 }

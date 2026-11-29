@@ -15,10 +15,10 @@ export async function assignCategoryAttribute(
   attributeId: number,
   required: boolean
 ): Promise<CategoryAttribute> {
-  const response = await apiClient.post<CategoryAttribute>(
-    `/categories/${categoryId}/attributes`,
-    { attributeId, required }
-  );
+  const response = await apiClient.post<CategoryAttribute>(`/categories/${categoryId}/attributes`, {
+    attributeId,
+    required,
+  });
   return response.data;
 }
 

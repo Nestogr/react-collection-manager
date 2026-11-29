@@ -1,6 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router";
-import type { Category, Item } from "shared";
+import type { Category, Item, ItemAttributeValueInput } from "shared";
 import { useAsync } from "../hooks/useAsync";
 import type { FormHandlers } from "../hooks/useEditableList";
 import { getCategoryAttributes } from "../services/category-attribute.service";
@@ -17,7 +17,7 @@ export interface ItemFormValues {
   categoryId: number;
   description: string | null;
   image: string | null;
-  attributeValues: Map<number, string>;
+  attributeValues: ItemAttributeValueInput[];
   attributesChanged: boolean;
 }
 
@@ -118,18 +118,26 @@ export function ItemForm({
 
   function handleSubmit(name: string) {
     const fieldList = fields ?? [];
-    const attributeValues = new Map(
-      fieldList.map((field) => [field.attributeId, valueOf(field.attributeId).trim()])
-    );
+    const saved = savedValues ?? NO_SAVED_VALUES;
+    const fieldValues = fieldList.map((field) => ({
+      attributeId: field.attributeId,
+      value: valueOf(field.attributeId).trim(),
+    }));
+    const fieldIds = new Set(fieldList.map((field) => field.attributeId));
+    const keptValues = categoryChanged
+      ? []
+      : [...saved]
+          .filter(([attributeId]) => !fieldIds.has(attributeId))
+          .map(([attributeId, value]) => ({ attributeId, value }));
+
     return onSubmit({
       name,
       categoryId,
       description: description.trim() || null,
       image: image.trim() || null,
-      attributeValues,
-      attributesChanged: fieldList.some(
-        (field) =>
-          attributeValues.get(field.attributeId) !== (savedValues?.get(field.attributeId) ?? "")
+      attributeValues: [...fieldValues.filter((entry) => entry.value !== ""), ...keptValues],
+      attributesChanged: fieldValues.some(
+        (entry) => entry.value !== (saved.get(entry.attributeId) ?? "")
       ),
     });
   }
