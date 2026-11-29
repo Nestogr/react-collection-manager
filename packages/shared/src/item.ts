@@ -4,4 +4,5 @@ export interface Item {
   categoryId: number;
   description: string | null;
   image: string | null;
+  missingRequired: string[];
 }

@@ -45,8 +45,7 @@ function readImage(value: unknown, currentImage: string | null): string | null {
   return image;
 }
 
-function readAttributeValues(raw: unknown): ItemAttributeValueInput[] | undefined {
-  if (raw === undefined) return undefined;
+function readAttributeValues(raw: unknown): ItemAttributeValueInput[] {
   if (!Array.isArray(raw)) {
     throw new ValidationError(
       "ATTRIBUTE_VALUES_NOT_LIST",
@@ -81,13 +80,16 @@ async function readItemInput(req: Request, previous: Item | null) {
   if (!(await getCategoryById(input.categoryId))) {
     throw new ValidationError("UNKNOWN_CATEGORY", "categoryId doesn't match any category.");
   }
-  if (input.attributeValues) {
-    const saved = previous ? await getAttributesByItem(previous.id) : [];
-    await checkItemAttributeValues(input.categoryId, input.attributeValues, {
-      savedValues: new Map(saved.map((entry) => [entry.attributeId, entry.value])),
-    });
-  }
+  const saved =
+    previous?.categoryId === input.categoryId ? await getAttributesByItem(previous.id) : [];
+  await checkItemAttributeValues(input.categoryId, input.attributeValues, {
+    savedValues: new Map(saved.map((entry) => [entry.attributeId, entry.value])),
+  });
   return input;
+}
+
+function savedItem(id: number, fields: Omit<Item, "id" | "missingRequired">): Item {
+  return { id, ...fields, missingRequired: [] };
 }
 
 export class ItemController {
@@ -102,18 +104,12 @@ export class ItemController {
   }
 
   static async create(req: Request, res: Response) {
-    const input = await readItemInput(req, null);
-    const item = await orConflict(
-      createItem(
-        input.name,
-        input.categoryId,
-        input.description,
-        input.image,
-        input.attributeValues
-      ),
+    const { attributeValues, ...fields } = await readItemInput(req, null);
+    const id = await orConflict(
+      createItem(fields.name, fields.categoryId, fields.description, fields.image, attributeValues),
       ...DUPLICATE_NAME
     );
-    return res.status(201).json(item);
+    return res.status(201).json(savedItem(id, fields));
   }
 
   static async update(req: Request, res: Response) {
@@ -136,7 +132,7 @@ export class ItemController {
     if (previous.image !== fields.image) {
       await removeUploadedImage(previous.image);
     }
-    return res.status(200).json({ id, ...fields });
+    return res.status(200).json(savedItem(id, fields));
   }
 
   static async destroy(req: Request, res: Response) {
