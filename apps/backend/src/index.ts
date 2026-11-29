@@ -7,12 +7,14 @@ import categoryAttributeRoutes from "./routes/category-attribute.routes.js";
 import itemRoutes from "./routes/item.routes.js";
 import itemAttributeValueRoutes from "./routes/item-attribute-value.routes.js";
 import attributeRoutes from "./routes/attribute.routes.js";
+import { UPLOADS_DIR, UPLOADS_ROUTE } from "./uploads.js";
 
 dotenv.config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
+app.use(UPLOADS_ROUTE, express.static(UPLOADS_DIR));
 
 app.use("/api/categories", categoryRoutes);
 app.use("/api/categories", categoryAttributeRoutes);

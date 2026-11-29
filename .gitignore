@@ -18,3 +18,5 @@ packages/shared/dist/
 .idea/
 .DS_Store
 Thumbs.db
+# Uploaded images
+apps/backend/uploads/

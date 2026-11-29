@@ -79,6 +79,14 @@ export async function updateItem(
   });
 }
 
+export async function getItemImagesByCategory(categoryId: number): Promise<string[]> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT image FROM items WHERE category_id = ? AND image IS NOT NULL",
+    [categoryId]
+  );
+  return rows.map((row) => row.image);
+}
+
 export async function deleteItem(id: number): Promise<ResultSetHeader> {
   const [result] = await pool.query<ResultSetHeader>("DELETE FROM items WHERE id = ?", [id]);
   return result;

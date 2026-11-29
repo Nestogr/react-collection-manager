@@ -6,6 +6,8 @@ import {
   getCategoryById,
   updateCategory,
 } from "../models/category.model.js";
+import { getItemImagesByCategory } from "../models/item.model.js";
+import { removeUploadedImage } from "../uploads.js";
 
 export class CategoryController {
   static async list(req: Request, res: Response) {
@@ -57,10 +59,13 @@ export class CategoryController {
   static async destroy(req: Request, res: Response) {
     try {
       const id = Number(req.params.id);
+      const images = await getItemImagesByCategory(id);
       const result = await deleteCategory(id);
-      return result.affectedRows === 0
-        ? res.status(404).json({ error: "Category not found" })
-        : res.status(204).json();
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ error: "Category not found" });
+      }
+      await Promise.all(images.map((image) => removeUploadedImage(image)));
+      return res.status(204).json();
     } catch {
       return res.status(500).json({ error: "Failed to delete category" });
     }
