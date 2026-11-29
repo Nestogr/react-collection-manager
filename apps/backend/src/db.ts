@@ -40,11 +40,11 @@ export function isMissingReferenceError(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === "ER_NO_REFERENCED_ROW_2";
 }
 
-export async function orConflict<T>(write: Promise<T>, message: string): Promise<T> {
+export async function orConflict<T>(write: Promise<T>, code: string, message: string): Promise<T> {
   try {
     return await write;
   } catch (error) {
-    if (isDuplicateEntryError(error)) throw new HttpError(409, message);
+    if (isDuplicateEntryError(error)) throw new HttpError(409, code, message);
     throw error;
   }
 }

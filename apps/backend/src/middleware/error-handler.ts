@@ -3,10 +3,14 @@ import { isMissingReferenceError } from "../db.js";
 import { discardUpload } from "../uploads.js";
 import { HttpError } from "../validation.js";
 
-function clientError(error: unknown): { status: number; message: string } | null {
-  if (error instanceof HttpError) return { status: error.status, message: error.message };
+function toHttpError(error: unknown): HttpError | null {
+  if (error instanceof HttpError) return error;
   if (isMissingReferenceError(error)) {
-    return { status: 400, message: "The request points to a record that doesn't exist." };
+    return new HttpError(
+      400,
+      "MISSING_REFERENCE",
+      "The request points to a record that doesn't exist."
+    );
   }
   const { status, type, message } = (error ?? {}) as {
     status?: unknown;
@@ -14,11 +18,10 @@ function clientError(error: unknown): { status: number; message: string } | null
     message?: unknown;
   };
   if (typeof status !== "number" || status < 400 || status >= 500) return null;
-  return {
-    status,
-    message:
-      type === "entity.parse.failed" ? "The request body isn't valid JSON." : String(message),
-  };
+  if (type === "entity.parse.failed") {
+    return new HttpError(status, "INVALID_JSON", "The request body isn't valid JSON.");
+  }
+  return new HttpError(status, "BAD_REQUEST", String(message));
 }
 
 export async function handleErrors(
@@ -29,10 +32,12 @@ export async function handleErrors(
 ) {
   await discardUpload(req);
   if (res.headersSent) return next(error);
-  const client = clientError(error);
-  if (client) {
-    return res.status(client.status).json({ error: client.message });
+  const httpError = toHttpError(error);
+  if (httpError) {
+    return res
+      .status(httpError.status)
+      .json({ error: httpError.message, code: httpError.code, params: httpError.params });
   }
   console.error(error);
-  return res.status(500).json({ error: "Something went wrong. Try again." });
+  return res.status(500).json({ error: "Something went wrong. Try again.", code: "SERVER_ERROR" });
 }

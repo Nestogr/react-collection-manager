@@ -10,7 +10,10 @@ import {
 } from "../models/attribute.model.js";
 import { notFound, readBody, readId, readName, readOneOf } from "../validation.js";
 
-const DUPLICATE_NAME_MESSAGE = "An attribute with this name already exists.";
+const DUPLICATE_NAME = [
+  "ATTRIBUTE_NAME_TAKEN",
+  "An attribute with this name already exists.",
+] as const;
 
 function readAttributeInput(raw: unknown) {
   const body = readBody(raw);
@@ -27,7 +30,7 @@ export class AttributeController {
 
   static async show(req: Request, res: Response) {
     const attribute = await getAttributeById(readId(req.params.id, "id"));
-    if (!attribute) throw notFound("Attribute");
+    if (!attribute) throw notFound("attribute");
     return res.status(200).json(attribute);
   }
 
@@ -35,7 +38,7 @@ export class AttributeController {
     const input = readAttributeInput(req.body);
     const attribute = await orConflict(
       createAttribute(input.name, input.dataType),
-      DUPLICATE_NAME_MESSAGE
+      ...DUPLICATE_NAME
     );
     return res.status(201).json(attribute);
   }
@@ -45,15 +48,15 @@ export class AttributeController {
     const input = readAttributeInput(req.body);
     const result = await orConflict(
       updateAttribute(id, input.name, input.dataType),
-      DUPLICATE_NAME_MESSAGE
+      ...DUPLICATE_NAME
     );
-    if (result.affectedRows === 0) throw notFound("Attribute");
+    if (result.affectedRows === 0) throw notFound("attribute");
     return res.status(200).json({ id, ...input });
   }
 
   static async destroy(req: Request, res: Response) {
     const result = await deleteAttribute(readId(req.params.id, "id"));
-    if (result.affectedRows === 0) throw notFound("Attribute");
+    if (result.affectedRows === 0) throw notFound("attribute");
     return res.status(204).json();
   }
 }

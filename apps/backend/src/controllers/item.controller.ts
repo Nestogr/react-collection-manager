@@ -16,7 +16,10 @@ import {
   ValidationError,
 } from "../validation.js";
 
-const DUPLICATE_NAME_MESSAGE = "An item with this name already exists in this category.";
+const DUPLICATE_NAME = [
+  "ITEM_NAME_TAKEN",
+  "An item with this name already exists in this category.",
+] as const;
 
 function readItemBody(req: Request) {
   const body = readBody(req.body ?? {});
@@ -25,7 +28,7 @@ function readItemBody(req: Request) {
   try {
     payload = JSON.parse(body.payload);
   } catch {
-    throw new ValidationError("payload must be valid JSON.");
+    throw new ValidationError("INVALID_PAYLOAD", "payload must be valid JSON.");
   }
   return readBody(payload);
 }
@@ -34,7 +37,10 @@ function readImage(value: unknown, currentImage: string | null): string | null {
   const image = readOptionalText(value, "image", 255);
   if (image === null || image === currentImage) return image;
   if (!/^https?:\/\//i.test(image)) {
-    throw new ValidationError("image must be a link starting with http:// or https://.");
+    throw new ValidationError(
+      "IMAGE_NOT_LINK",
+      "image must be a link starting with http:// or https://."
+    );
   }
   return image;
 }
@@ -42,7 +48,10 @@ function readImage(value: unknown, currentImage: string | null): string | null {
 function readAttributeValues(raw: unknown): ItemAttributeValueInput[] | undefined {
   if (raw === undefined) return undefined;
   if (!Array.isArray(raw)) {
-    throw new ValidationError("attributeValues must be a list of { attributeId, value } objects.");
+    throw new ValidationError(
+      "ATTRIBUTE_VALUES_NOT_LIST",
+      "attributeValues must be a list of { attributeId, value } objects."
+    );
   }
   const values: ItemAttributeValueInput[] = [];
   for (const [index, entry] of raw.entries()) {
@@ -50,7 +59,9 @@ function readAttributeValues(raw: unknown): ItemAttributeValueInput[] | undefine
     const attributeId = readId(body.attributeId, `attributeValues[${index}].attributeId`);
     if (values.some((value) => value.attributeId === attributeId)) {
       throw new ValidationError(
-        `attributeValues has more than one value for attribute ${attributeId}.`
+        "ATTRIBUTE_VALUE_REPEATED",
+        `attributeValues has more than one value for attribute ${attributeId}.`,
+        { attributeId }
       );
     }
     values.push({ attributeId, value: readText(body.value, `attributeValues[${index}].value`) });
@@ -68,7 +79,7 @@ async function readItemInput(req: Request, previous: Item | null) {
     attributeValues: readAttributeValues(body.attributeValues),
   };
   if (!(await getCategoryById(input.categoryId))) {
-    throw new ValidationError("categoryId doesn't match any category.");
+    throw new ValidationError("UNKNOWN_CATEGORY", "categoryId doesn't match any category.");
   }
   if (input.attributeValues) {
     const saved = previous ? await getAttributesByItem(previous.id) : [];
@@ -86,7 +97,7 @@ export class ItemController {
 
   static async show(req: Request, res: Response) {
     const item = await getItemById(readId(req.params.id, "id"));
-    if (!item) throw notFound("Item");
+    if (!item) throw notFound("item");
     return res.status(200).json(item);
   }
 
@@ -100,7 +111,7 @@ export class ItemController {
         input.image,
         input.attributeValues
       ),
-      DUPLICATE_NAME_MESSAGE
+      ...DUPLICATE_NAME
     );
     return res.status(201).json(item);
   }
@@ -108,7 +119,7 @@ export class ItemController {
   static async update(req: Request, res: Response) {
     const id = readId(req.params.id, "id");
     const previous = await getItemById(id);
-    if (!previous) throw notFound("Item");
+    if (!previous) throw notFound("item");
     const { attributeValues, ...fields } = await readItemInput(req, previous);
     const result = await orConflict(
       updateItem(
@@ -119,9 +130,9 @@ export class ItemController {
         fields.image,
         attributeValues
       ),
-      DUPLICATE_NAME_MESSAGE
+      ...DUPLICATE_NAME
     );
-    if (result.affectedRows === 0) throw notFound("Item");
+    if (result.affectedRows === 0) throw notFound("item");
     if (previous.image !== fields.image) {
       await removeUploadedImage(previous.image);
     }
@@ -132,7 +143,7 @@ export class ItemController {
     const id = readId(req.params.id, "id");
     const item = await getItemById(id);
     const result = await deleteItem(id);
-    if (result.affectedRows === 0) throw notFound("Item");
+    if (result.affectedRows === 0) throw notFound("item");
     await removeUploadedImage(item?.image);
     return res.status(204).json();
   }

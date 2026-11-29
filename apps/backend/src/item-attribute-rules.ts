@@ -21,7 +21,11 @@ export async function checkItemAttributeValues(
     if (field) {
       checkValueType(entry.value, field.attributeDataType, field.attributeName);
     } else if (savedValues.get(entry.attributeId) !== entry.value) {
-      throw new ValidationError(`Attribute ${entry.attributeId} doesn't belong to this category.`);
+      throw new ValidationError(
+        "ATTRIBUTE_NOT_IN_CATEGORY",
+        `Attribute ${entry.attributeId} doesn't belong to this category.`,
+        { attributeId: entry.attributeId }
+      );
     }
   }
 
@@ -30,6 +34,10 @@ export async function checkItemAttributeValues(
   const missing = fields.filter((field) => field.required && !filledIds.has(field.attributeId));
   if (missing.length > 0) {
     const names = missing.map((field) => field.attributeName).join(", ");
-    throw new ValidationError(`${names} ${missing.length === 1 ? "is" : "are"} required.`);
+    throw new ValidationError(
+      "ATTRIBUTES_REQUIRED",
+      `${names} ${missing.length === 1 ? "is" : "are"} required.`,
+      { names, count: missing.length }
+    );
   }
 }

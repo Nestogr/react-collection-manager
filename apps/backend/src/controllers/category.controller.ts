@@ -11,7 +11,10 @@ import { getItemImagesByCategory } from "../models/item.model.js";
 import { removeUploadedImage } from "../uploads.js";
 import { notFound, readBody, readId, readName, readOptionalText } from "../validation.js";
 
-const DUPLICATE_NAME_MESSAGE = "A category with this name already exists.";
+const DUPLICATE_NAME = [
+  "CATEGORY_NAME_TAKEN",
+  "A category with this name already exists.",
+] as const;
 
 function readCategoryInput(raw: unknown) {
   const body = readBody(raw);
@@ -28,7 +31,7 @@ export class CategoryController {
 
   static async show(req: Request, res: Response) {
     const category = await getCategoryById(readId(req.params.id, "id"));
-    if (!category) throw notFound("Category");
+    if (!category) throw notFound("category");
     return res.status(200).json(category);
   }
 
@@ -36,7 +39,7 @@ export class CategoryController {
     const input = readCategoryInput(req.body);
     const category = await orConflict(
       createCategory(input.name, input.description),
-      DUPLICATE_NAME_MESSAGE
+      ...DUPLICATE_NAME
     );
     return res.status(201).json(category);
   }
@@ -46,9 +49,9 @@ export class CategoryController {
     const input = readCategoryInput(req.body);
     const result = await orConflict(
       updateCategory(id, input.name, input.description),
-      DUPLICATE_NAME_MESSAGE
+      ...DUPLICATE_NAME
     );
-    if (result.affectedRows === 0) throw notFound("Category");
+    if (result.affectedRows === 0) throw notFound("category");
     return res.status(200).json({ id, ...input });
   }
 
@@ -56,7 +59,7 @@ export class CategoryController {
     const id = readId(req.params.id, "id");
     const images = await getItemImagesByCategory(id);
     const result = await deleteCategory(id);
-    if (result.affectedRows === 0) throw notFound("Category");
+    if (result.affectedRows === 0) throw notFound("category");
     await Promise.all(images.map((image) => removeUploadedImage(image)));
     return res.status(204).json();
   }

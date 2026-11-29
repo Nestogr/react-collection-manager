@@ -10,10 +10,8 @@ import {
 import { getCategoryById } from "../models/category.model.js";
 import { notFound, readBody, readBoolean, readId, ValidationError } from "../validation.js";
 
-const RELATION = "Category-Attribute relation";
-
 async function requireCategory(categoryId: number) {
-  if (!(await getCategoryById(categoryId))) throw notFound("Category");
+  if (!(await getCategoryById(categoryId))) throw notFound("category");
 }
 
 export class CategoryAttributeController {
@@ -30,10 +28,11 @@ export class CategoryAttributeController {
     const required = readBoolean(body.required, "required", false);
     await requireCategory(categoryId);
     if (!(await getAttributeById(attributeId))) {
-      throw new ValidationError("attributeId doesn't match any attribute.");
+      throw new ValidationError("UNKNOWN_ATTRIBUTE", "attributeId doesn't match any attribute.");
     }
     const relation = await orConflict(
       assignAttribute(categoryId, attributeId, required),
+      "ATTRIBUTE_ALREADY_ASSIGNED",
       "This attribute is already assigned to the category."
     );
     return res.status(201).json(relation);
@@ -44,7 +43,7 @@ export class CategoryAttributeController {
     const attributeId = readId(req.params.attributeId, "attributeId");
     const required = readBoolean(readBody(req.body).required, "required");
     const result = await updateAttribute(categoryId, attributeId, required);
-    if (result.affectedRows === 0) throw notFound(RELATION);
+    if (result.affectedRows === 0) throw notFound("categoryAttribute");
     return res.status(200).json({ categoryId, attributeId, required });
   }
 
@@ -52,7 +51,7 @@ export class CategoryAttributeController {
     const categoryId = readId(req.params.categoryId, "categoryId");
     const attributeId = readId(req.params.attributeId, "attributeId");
     const result = await unassignAttribute(categoryId, attributeId);
-    if (result.affectedRows === 0) throw notFound(RELATION);
+    if (result.affectedRows === 0) throw notFound("categoryAttribute");
     return res.status(204).json();
   }
 }

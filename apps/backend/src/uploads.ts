@@ -5,6 +5,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import type { NextFunction, Request, Response } from "express";
 import multer from "multer";
+import { HttpError } from "./validation.js";
 
 export const UPLOADS_ROUTE = "/uploads";
 export const UPLOADS_DIR = fileURLToPath(new URL("../uploads", import.meta.url));
@@ -37,13 +38,19 @@ export function acceptImage(req: Request, res: Response, next: NextFunction) {
   imageUpload(req, res, (error: unknown) => {
     if (!error) return next();
     if (error instanceof multer.MulterError && error.code === "LIMIT_FILE_SIZE") {
-      return res.status(413).json({ error: "The image is larger than 5 MB." });
+      return next(
+        new HttpError(413, "IMAGE_TOO_LARGE", "The image is larger than 5 MB.", { maxMb: 5 })
+      );
     }
     if (error instanceof UnsupportedImageError) {
-      return res.status(415).json({ error: "Use a JPG, PNG, WebP or GIF image." });
+      return next(
+        new HttpError(415, "IMAGE_TYPE_UNSUPPORTED", "Use a JPG, PNG, WebP or GIF image.")
+      );
     }
     if (error instanceof multer.MulterError) {
-      return res.status(400).json({ error: "Send a single image in the image field." });
+      return next(
+        new HttpError(400, "IMAGE_FIELD_INVALID", "Send a single image in the image field.")
+      );
     }
     return next(error);
   });

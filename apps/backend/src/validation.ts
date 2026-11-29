@@ -1,27 +1,41 @@
 import type { AttributeDataType } from "shared";
 
+export type ErrorParams = Record<string, string | number>;
+
 export class HttpError extends Error {
   readonly status: number;
+  readonly code: string;
+  readonly params: ErrorParams | undefined;
 
-  constructor(status: number, message: string) {
+  constructor(status: number, code: string, message: string, params?: ErrorParams) {
     super(message);
     this.status = status;
+    this.code = code;
+    this.params = params;
   }
 }
 
 export class ValidationError extends HttpError {
-  constructor(message: string) {
-    super(400, message);
+  constructor(code: string, message: string, params?: ErrorParams) {
+    super(400, code, message, params);
   }
 }
 
-export function notFound(entity: string): HttpError {
-  return new HttpError(404, `${entity} not found`);
+const ENTITY_LABELS = {
+  category: "Category",
+  attribute: "Attribute",
+  item: "Item",
+  categoryAttribute: "Category-Attribute relation",
+  itemAttributeValue: "Item-Attribute relation",
+} as const;
+
+export function notFound(entity: keyof typeof ENTITY_LABELS): HttpError {
+  return new HttpError(404, "NOT_FOUND", `${ENTITY_LABELS[entity]} not found`, { entity });
 }
 
 export function readBody(raw: unknown): Record<string, unknown> {
   if (typeof raw !== "object" || raw === null || Array.isArray(raw)) {
-    throw new ValidationError("Send a JSON object in the request body.");
+    throw new ValidationError("BODY_NOT_OBJECT", "Send a JSON object in the request body.");
   }
   return raw as Record<string, unknown>;
 }
@@ -29,7 +43,9 @@ export function readBody(raw: unknown): Record<string, unknown> {
 export function readId(value: unknown, field: string): number {
   const id = typeof value === "string" && /^\d+$/.test(value) ? Number(value) : value;
   if (typeof id !== "number" || !Number.isSafeInteger(id) || id <= 0) {
-    throw new ValidationError(`${field} must be a positive whole number.`);
+    throw new ValidationError("INVALID_ID", `${field} must be a positive whole number.`, {
+      field,
+    });
   }
   return id;
 }
@@ -37,10 +53,14 @@ export function readId(value: unknown, field: string): number {
 export function readName(value: unknown, maxLength: number): string {
   const name = typeof value === "string" ? value.trim() : "";
   if (name === "") {
-    throw new ValidationError("name is required.");
+    throw new ValidationError("NAME_REQUIRED", "name is required.");
   }
   if (name.length > maxLength) {
-    throw new ValidationError(`name can't be longer than ${maxLength} characters.`);
+    throw new ValidationError(
+      "NAME_TOO_LONG",
+      `name can't be longer than ${maxLength} characters.`,
+      { max: maxLength }
+    );
   }
   return name;
 }
@@ -49,14 +69,18 @@ export function readOptionalText(value: unknown, field: string, maxLength?: numb
   if (value === undefined || value === null) return null;
   const text = readText(value, field);
   if (maxLength !== undefined && text.length > maxLength) {
-    throw new ValidationError(`${field} can't be longer than ${maxLength} characters.`);
+    throw new ValidationError(
+      "TEXT_TOO_LONG",
+      `${field} can't be longer than ${maxLength} characters.`,
+      { field, max: maxLength }
+    );
   }
   return text === "" ? null : text;
 }
 
 export function readText(value: unknown, field: string): string {
   if (typeof value !== "string") {
-    throw new ValidationError(`${field} must be text.`);
+    throw new ValidationError("NOT_TEXT", `${field} must be text.`, { field });
   }
   return value.trim();
 }
@@ -67,7 +91,11 @@ export function readOneOf<T extends string>(
   field: string
 ): T {
   if (typeof value !== "string" || !allowed.includes(value as T)) {
-    throw new ValidationError(`${field} must be one of: ${allowed.join(", ")}.`);
+    const options = allowed.join(", ");
+    throw new ValidationError("NOT_ONE_OF", `${field} must be one of: ${options}.`, {
+      field,
+      options,
+    });
   }
   return value as T;
 }
@@ -75,7 +103,7 @@ export function readOneOf<T extends string>(
 export function readBoolean(value: unknown, field: string, fallback?: boolean): boolean {
   if (value === undefined && fallback !== undefined) return fallback;
   if (typeof value !== "boolean") {
-    throw new ValidationError(`${field} must be true or false.`);
+    throw new ValidationError("NOT_BOOLEAN", `${field} must be true or false.`, { field });
   }
   return value;
 }
@@ -88,9 +116,11 @@ function isIsoDate(value: string): boolean {
 
 export function checkValueType(value: string, dataType: AttributeDataType, field: string): void {
   if (dataType === "number" && (value === "" || !Number.isFinite(Number(value)))) {
-    throw new ValidationError(`${field} must be a number.`);
+    throw new ValidationError("NOT_A_NUMBER", `${field} must be a number.`, { field });
   }
   if (dataType === "date" && !isIsoDate(value)) {
-    throw new ValidationError(`${field} must be a date in YYYY-MM-DD format.`);
+    throw new ValidationError("NOT_A_DATE", `${field} must be a date in YYYY-MM-DD format.`, {
+      field,
+    });
   }
 }
