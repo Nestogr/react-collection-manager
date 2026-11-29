@@ -8,3 +8,8 @@ export interface ItemAttributeValue {
 export interface ItemAttributeValueWithAttribute extends ItemAttributeValue {
   attributeName: string;
 }
+
+export interface ItemAttributeValueInput {
+  attributeId: number;
+  value: string;
+}

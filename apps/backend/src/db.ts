@@ -1,4 +1,4 @@
-import mysql, { type Pool } from "mysql2/promise";
+import mysql, { type Pool, type PoolConnection } from "mysql2/promise";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -13,3 +13,24 @@ export const pool: Pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
 });
+
+export async function withTransaction<T>(
+  work: (connection: PoolConnection) => Promise<T>
+): Promise<T> {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await work(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+export function isDuplicateEntryError(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "ER_DUP_ENTRY";
+}
