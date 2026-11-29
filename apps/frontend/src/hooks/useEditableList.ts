@@ -19,27 +19,32 @@ export interface Entry {
 export interface EditableListOptions<T extends Entry, V> {
   load: () => Promise<T[]>;
   create: (values: V) => Promise<T>;
-  update: (id: number, values: V) => Promise<T>;
+  update: (entry: T, values: V) => Promise<T>;
   remove: (id: number) => Promise<void>;
   isUnchanged: (entry: T, values: V) => boolean;
   loadErrorMessage: string;
   deleteErrorMessage: string;
 }
 
-export interface FormHandlers<V> {
+export type NameCheck<T extends Entry = Entry> = (
+  name: string,
+  isComparable?: (entry: T) => boolean
+) => boolean;
+
+export interface FormHandlers<V, T extends Entry = Entry> {
   isSaving: boolean;
-  isNameTaken: (name: string) => boolean;
+  isNameTaken: NameCheck<T>;
   onSubmit: (values: V) => Promise<void>;
   onCancel: () => void;
 }
 
-export interface RowState<V> {
+export interface RowState<V, T extends Entry = Entry> {
   mode: RowMode;
   deleteError: string | null;
   isBusy: boolean;
   isRemoving: boolean;
   highlightToken: number | null;
-  isNameTaken: (name: string) => boolean;
+  isNameTaken: NameCheck<T>;
   onEdit: () => void;
   onRequestDelete: () => void;
   onCancel: () => void;
@@ -93,10 +98,13 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
     setHighlight((current) => ({ id, token: (current?.token ?? 0) + 1 }));
   }
 
-  function isNameTaken(name: string, exceptId?: number) {
+  function isNameTaken(name: string, isComparable?: (entry: T) => boolean, exceptId?: number) {
     const normalized = name.toLowerCase();
     return entries.some(
-      (entry) => entry.id !== exceptId && entry.name.toLowerCase() === normalized
+      (entry) =>
+        entry.id !== exceptId &&
+        (isComparable?.(entry) ?? true) &&
+        entry.name.toLowerCase() === normalized
     );
   }
 
@@ -136,7 +144,7 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
       return;
     }
 
-    const updated = await runBusy(() => options.update(entry.id, values));
+    const updated = await runBusy(() => options.update(entry, values));
     flushSync(() => {
       setEntries((current) =>
         sortByName(current.map((item) => (item.id === entry.id ? updated : item)))
@@ -182,14 +190,14 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
     if (wasLast) newButtonRef.current?.focus();
   }
 
-  function getRowState(entry: T): RowState<V> {
+  function getRowState(entry: T): RowState<V, T> {
     return {
       mode: getRowMode(mode, entry.id),
       deleteError: mode.type === "confirmingDelete" && mode.id === entry.id ? mode.error : null,
       isBusy,
       isRemoving: removingIds.includes(entry.id),
       highlightToken: highlight?.id === entry.id ? highlight.token : null,
-      isNameTaken: (name) => isNameTaken(name, entry.id),
+      isNameTaken: (name, isComparable) => isNameTaken(name, isComparable, entry.id),
       onEdit: () => setMode({ type: "editing", id: entry.id }),
       onRequestDelete: () => setMode({ type: "confirmingDelete", id: entry.id, error: null }),
       onCancel: () => setMode(IDLE),
@@ -213,10 +221,11 @@ export function useEditableList<T extends Entry, V>(options: EditableListOptions
     createFormKey,
     createForm: {
       isSaving: isBusy,
-      isNameTaken,
+      isNameTaken: (name: string, isComparable?: (entry: T) => boolean) =>
+        isNameTaken(name, isComparable),
       onSubmit: handleCreate,
       onCancel: cancelCreate,
-    } satisfies FormHandlers<V>,
+    } satisfies FormHandlers<V, T>,
     announcement,
     newButtonRef,
     openCreate,

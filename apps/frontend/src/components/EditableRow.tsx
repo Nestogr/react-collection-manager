@@ -1,31 +1,31 @@
 import { useRef, type ReactNode } from "react";
 import { flushSync } from "react-dom";
-import type { FormHandlers, RowState } from "../hooks/useEditableList";
+import type { Entry, FormHandlers, RowState } from "../hooks/useEditableList";
 import { useHighlight } from "../hooks/useHighlight";
 import { Collapse } from "./Collapse";
 import { DeleteConfirmation } from "./DeleteConfirmation";
 import { RowActions } from "./RowActions";
 
-interface EditableRowProps<V> {
+interface EditableRowProps<V, T extends Entry> {
   name: string;
-  state: RowState<V>;
+  state: RowState<V, T>;
   deleteMessage: string;
   confirmLabel: string;
-  renderForm: (handlers: FormHandlers<V>) => ReactNode;
+  renderForm: (handlers: FormHandlers<V, T>) => ReactNode;
   extraAction?: ReactNode;
   panel?: ReactNode;
   children: ReactNode;
 }
 
-interface RowFormProps<V> extends FormHandlers<V> {
-  render: (handlers: FormHandlers<V>) => ReactNode;
+interface RowFormProps<V, T extends Entry> extends FormHandlers<V, T> {
+  render: (handlers: FormHandlers<V, T>) => ReactNode;
 }
 
-function RowForm<V>({ render, ...handlers }: RowFormProps<V>) {
+function RowForm<V, T extends Entry>({ render, ...handlers }: RowFormProps<V, T>) {
   return render(handlers);
 }
 
-export function EditableRow<V>({
+export function EditableRow<V, T extends Entry>({
   name,
   state,
   deleteMessage,
@@ -34,7 +34,7 @@ export function EditableRow<V>({
   extraAction,
   panel,
   children,
-}: EditableRowProps<V>) {
+}: EditableRowProps<V, T>) {
   const rowRef = useRef<HTMLDivElement>(null);
   const editButtonRef = useRef<HTMLButtonElement>(null);
   const deleteButtonRef = useRef<HTMLButtonElement>(null);

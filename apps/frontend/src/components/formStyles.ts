@@ -4,3 +4,11 @@ export const fieldClass =
 export const labelClass = "text-sm font-medium text-ink";
 
 export const errorClass = "text-sm text-danger";
+
+export const linkClass = "font-medium text-accent underline underline-offset-2";
+
+export function fieldErrorProps(id: string, error: string | null | undefined) {
+  return error
+    ? { "aria-invalid": true as const, "aria-describedby": `${id}-error` }
+    : { "aria-invalid": undefined, "aria-describedby": undefined };
+}

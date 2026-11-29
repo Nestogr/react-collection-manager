@@ -13,7 +13,7 @@ import type { EditableListOptions } from "../hooks/useEditableList";
 const OPTIONS: EditableListOptions<Attribute, AttributeFormValues> = {
   load: getAttributes,
   create: (values) => createAttribute(values.name, values.dataType),
-  update: (id, values) => updateAttribute(id, values.name, values.dataType),
+  update: (attribute, values) => updateAttribute(attribute.id, values.name, values.dataType),
   remove: deleteAttribute,
   isUnchanged: (attribute, values) =>
     attribute.name === values.name && attribute.dataType === values.dataType,

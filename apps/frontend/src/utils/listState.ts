@@ -17,6 +17,10 @@ export function getRowMode(mode: ListMode, id: number): RowMode {
   return "view";
 }
 
+export function sortBy<T>(entries: T[], getKey: (entry: T) => string): T[] {
+  return [...entries].sort((a, b) => getKey(a).localeCompare(getKey(b)));
+}
+
 export function sortByName<T extends { name: string }>(entries: T[]): T[] {
-  return [...entries].sort((a, b) => a.name.localeCompare(b.name));
+  return sortBy(entries, (entry) => entry.name);
 }

@@ -8,6 +8,9 @@ import {
   type RowState,
 } from "../hooks/useEditableList";
 import { Collapse } from "./Collapse";
+import { EmptyState } from "./EmptyState";
+import { PageHeader } from "./PageHeader";
+import { RetryAlert } from "./RetryAlert";
 import { buttonStyles } from "./buttonStyles";
 
 interface EditableListCopy {
@@ -20,22 +23,34 @@ interface EditableListCopy {
   emptyAction: string;
 }
 
+interface ListFilter<T> {
+  controls: ReactNode;
+  matches?: (entry: T) => boolean;
+  emptyMessage: string;
+}
+
 interface EditableListPageProps<T extends Entry, V> {
   options: EditableListOptions<T, V>;
   copy: EditableListCopy;
-  renderCreateForm: (handlers: FormHandlers<V>) => ReactNode;
-  renderRow: (entry: T, state: RowState<V>) => ReactNode;
+  blocker?: ReactNode;
+  filter?: ListFilter<T>;
+  renderCreateForm: (handlers: FormHandlers<V, T>) => ReactNode;
+  renderRow: (entry: T, state: RowState<V, T>) => ReactNode;
 }
 
 export function EditableListPage<T extends Entry, V>({
   options,
   copy,
+  blocker,
+  filter,
   renderCreateForm,
   renderRow,
 }: EditableListPageProps<T, V>) {
   const list = useEditableList(options);
   const createHeadingId = useId();
   const { view, isCreating } = list;
+  const matches = filter?.matches;
+  const visibleEntries = matches ? list.entries.filter(matches) : list.entries;
 
   function renderNewButton(label: string) {
     return (
@@ -52,15 +67,22 @@ export function EditableListPage<T extends Entry, V>({
     );
   }
 
+  if (blocker) {
+    return (
+      <div className="flex flex-col">
+        <PageHeader title={copy.title} description={copy.description} />
+        {blocker}
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col">
-      <header className="mb-8 flex flex-wrap items-start justify-between gap-4">
-        <div className="max-w-prose">
-          <h1 className="text-3xl font-semibold tracking-tight text-ink">{copy.title}</h1>
-          <p className="mt-2 text-muted">{copy.description}</p>
-        </div>
-        {view.type === "list" && !isCreating && renderNewButton(copy.newLabel)}
-      </header>
+      <PageHeader
+        title={copy.title}
+        description={copy.description}
+        action={view.type === "list" && !isCreating && renderNewButton(copy.newLabel)}
+      />
 
       <p aria-live="polite" className="sr-only">
         {list.announcement}
@@ -86,34 +108,31 @@ export function EditableListPage<T extends Entry, V>({
         </p>
       )}
 
-      {view.type === "error" && (
-        <div
-          role="alert"
-          className="flex flex-col items-start gap-3 rounded-lg border border-rule p-5"
-        >
-          <p className="text-ink">{view.message}</p>
-          <button type="button" onClick={list.retryLoad} className={buttonStyles.secondary}>
-            Try again
-          </button>
-        </div>
-      )}
+      {view.type === "error" && <RetryAlert message={view.message} onRetry={list.retryLoad} />}
 
       {view.type === "empty" && !isCreating && (
-        <div className="flex flex-col items-start gap-4 rounded-lg border border-dashed border-rule p-8 motion-safe:animate-fade-in">
-          <div>
-            <h2 className="text-lg font-semibold text-ink">{copy.emptyTitle}</h2>
-            <p className="mt-1 max-w-prose text-muted">{copy.emptyDescription}</p>
-          </div>
-          {renderNewButton(copy.emptyAction)}
-        </div>
+        <EmptyState
+          title={copy.emptyTitle}
+          description={copy.emptyDescription}
+          action={renderNewButton(copy.emptyAction)}
+        />
       )}
 
       {view.type === "list" && (
-        <ul className="divide-y divide-rule overflow-hidden rounded-lg border border-rule bg-white motion-safe:animate-fade-in">
-          {list.entries.map((entry) => (
-            <Fragment key={entry.id}>{renderRow(entry, list.getRowState(entry))}</Fragment>
-          ))}
-        </ul>
+        <>
+          {filter && <div className="mb-4">{filter.controls}</div>}
+          {visibleEntries.length === 0 ? (
+            <p className="rounded-lg border border-dashed border-rule p-6 text-muted">
+              {filter?.emptyMessage}
+            </p>
+          ) : (
+            <ul className="divide-y divide-rule overflow-hidden rounded-lg border border-rule bg-white motion-safe:animate-fade-in">
+              {visibleEntries.map((entry) => (
+                <Fragment key={entry.id}>{renderRow(entry, list.getRowState(entry))}</Fragment>
+              ))}
+            </ul>
+          )}
+        </>
       )}
     </div>
   );

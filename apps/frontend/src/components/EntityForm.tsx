@@ -2,7 +2,8 @@ import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type React
 import { getApiErrorMessage } from "../services/apiClient";
 import type { FormHandlers } from "../hooks/useEditableList";
 import { buttonStyles } from "./buttonStyles";
-import { errorClass, fieldClass, labelClass } from "./formStyles";
+import { Field } from "./Field";
+import { errorClass, fieldClass, fieldErrorProps } from "./formStyles";
 
 export interface EntityFormProps<V> extends FormHandlers<V> {
   initialValues?: V;
@@ -16,6 +17,9 @@ interface EntityFormBaseProps {
   submitLabel: string;
   isSaving: boolean;
   isNameTaken: (name: string) => boolean;
+  nameMaxLength?: number;
+  describeDuplicate?: (name: string) => string;
+  validate?: () => boolean;
   onSubmit: (name: string) => Promise<void>;
   onCancel: () => void;
   children: ReactNode;
@@ -30,6 +34,9 @@ export function EntityForm({
   submitLabel,
   isSaving,
   isNameTaken,
+  nameMaxLength = NAME_MAX_LENGTH,
+  describeDuplicate,
+  validate,
   onSubmit,
   onCancel,
   children,
@@ -38,7 +45,6 @@ export function EntityForm({
   const [nameError, setNameError] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const nameId = useId();
-  const nameErrorId = useId();
   const nameRef = useRef<HTMLInputElement>(null);
 
   function rejectName(message: string) {
@@ -56,8 +62,12 @@ export function EntityForm({
     }
     if (isNameTaken(trimmedName)) {
       rejectName(
-        `Another ${entityLabel} is already called "${trimmedName}". Choose a different name.`
+        describeDuplicate?.(trimmedName) ??
+          `Another ${entityLabel} is already called "${trimmedName}". Choose a different name.`
       );
+      return;
+    }
+    if (validate && !validate()) {
       return;
     }
 
@@ -82,31 +92,22 @@ export function EntityForm({
       noValidate
       className="flex flex-col gap-5"
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={nameId} className={labelClass}>
-          Name
-        </label>
+      <Field id={nameId} label="Name" error={nameError}>
         <input
           ref={nameRef}
           id={nameId}
           autoFocus
           value={name}
-          maxLength={NAME_MAX_LENGTH}
+          maxLength={nameMaxLength}
           placeholder={namePlaceholder}
           onChange={(event) => {
             setName(event.target.value);
             setNameError(null);
           }}
-          aria-invalid={nameError ? true : undefined}
-          aria-describedby={nameError ? nameErrorId : undefined}
+          {...fieldErrorProps(nameId, nameError)}
           className={fieldClass}
         />
-        {nameError && (
-          <p id={nameErrorId} role="alert" className={errorClass}>
-            {nameError}
-          </p>
-        )}
-      </div>
+      </Field>
 
       {children}
 

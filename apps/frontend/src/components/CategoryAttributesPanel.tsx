@@ -1,4 +1,4 @@
-import { useEffect, useState, type Ref } from "react";
+import { useState, type Ref } from "react";
 import { Link } from "react-router";
 import type { Attribute } from "shared";
 import { getApiErrorMessage } from "../services/apiClient";
@@ -11,7 +11,9 @@ import {
 } from "../services/category-attribute.service";
 import { getDataType } from "../utils/dataTypes";
 import { buttonStyles } from "./buttonStyles";
-import { errorClass } from "./formStyles";
+import { useAsync } from "../hooks/useAsync";
+import { RetryAlert } from "./RetryAlert";
+import { errorClass, linkClass } from "./formStyles";
 
 interface CategoryAttributesPanelProps {
   id: string;
@@ -25,14 +27,23 @@ interface Assignment {
   required: boolean;
 }
 
-type Assignments = Record<number, Assignment>;
-
-type PanelData =
-  | { status: "loading" }
-  | { status: "error"; message: string }
-  | { status: "ready"; attributes: Attribute[] };
+interface PanelData {
+  attributes: Attribute[];
+  assigned: Map<number, Assignment>;
+}
 
 const checkboxClass = "size-4 shrink-0 accent-accent disabled:cursor-not-allowed";
+
+async function loadPanelData(categoryId: number): Promise<PanelData> {
+  const [attributes, assigned] = await Promise.all([
+    getAttributes(),
+    getCategoryAttributes(categoryId),
+  ]);
+  return {
+    attributes,
+    assigned: new Map(assigned.map((item) => [item.attributeId, { required: item.required }])),
+  };
+}
 
 export function CategoryAttributesPanel({
   id,
@@ -41,50 +52,23 @@ export function CategoryAttributesPanel({
   panelRef,
   onClose,
 }: CategoryAttributesPanelProps) {
-  const [data, setData] = useState<PanelData>({ status: "loading" });
-  const [assignments, setAssignments] = useState<Assignments>({});
+  const { state: panel, retry } = useAsync(
+    String(categoryId),
+    () => loadPanelData(categoryId),
+    "The attributes couldn't be loaded."
+  );
+  const [changes, setChanges] = useState<Record<number, Assignment | null>>({});
   const [pendingIds, setPendingIds] = useState<number[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [announcement, setAnnouncement] = useState("");
-  const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => {
-    let ignore = false;
-    Promise.all([getAttributes(), getCategoryAttributes(categoryId)]).then(
-      ([attributes, assigned]) => {
-        if (ignore) return;
-        setAssignments(
-          Object.fromEntries(
-            assigned.map((item) => [item.attributeId, { required: item.required }])
-          )
-        );
-        setData({ status: "ready", attributes });
-      },
-      (loadError: unknown) => {
-        if (ignore) return;
-        setData({
-          status: "error",
-          message: getApiErrorMessage(loadError, "The attributes couldn't be loaded."),
-        });
-      }
-    );
-    return () => {
-      ignore = true;
-    };
-  }, [categoryId, reloadKey]);
-
-  function retry() {
-    setData({ status: "loading" });
-    setReloadKey((key) => key + 1);
+  function assignmentOf(attributeId: number): Assignment | undefined {
+    if (attributeId in changes) return changes[attributeId] ?? undefined;
+    return panel.status === "ready" ? panel.data.assigned.get(attributeId) : undefined;
   }
 
   function setAssignment(attributeId: number, assignment: Assignment | undefined) {
-    setAssignments((current) => {
-      const next = { ...current };
-      if (assignment) next[attributeId] = assignment;
-      else delete next[attributeId];
-      return next;
-    });
+    setChanges((current) => ({ ...current, [attributeId]: assignment ?? null }));
   }
 
   async function applyChange(
@@ -93,7 +77,7 @@ export function CategoryAttributesPanel({
     request: () => Promise<unknown>,
     doneMessage: string
   ) {
-    const previous = assignments[attribute.id];
+    const previous = assignmentOf(attribute.id);
     setAssignment(attribute.id, assignment);
     setPendingIds((ids) => [...ids, attribute.id]);
     setError(null);
@@ -109,7 +93,7 @@ export function CategoryAttributesPanel({
   }
 
   function toggleUsed(attribute: Attribute) {
-    if (assignments[attribute.id]) {
+    if (assignmentOf(attribute.id)) {
       void applyChange(
         attribute,
         undefined,
@@ -127,7 +111,7 @@ export function CategoryAttributesPanel({
   }
 
   function toggleRequired(attribute: Attribute) {
-    const required = !assignments[attribute.id]?.required;
+    const required = !assignmentOf(attribute.id)?.required;
     void applyChange(
       attribute,
       { required },
@@ -160,31 +144,28 @@ export function CategoryAttributesPanel({
         {announcement}
       </p>
 
-      {data.status === "loading" && <p className="mt-3 text-sm text-muted">Loading attributes…</p>}
+      {panel.status === "loading" && <p className="mt-3 text-sm text-muted">Loading attributes…</p>}
 
-      {data.status === "error" && (
-        <div role="alert" className="mt-3 flex flex-col items-start gap-2">
-          <p className="text-sm text-ink">{data.message}</p>
-          <button type="button" onClick={retry} className={buttonStyles.secondary}>
-            Try again
-          </button>
+      {panel.status === "error" && (
+        <div className="mt-3">
+          <RetryAlert message={panel.message} onRetry={retry} compact />
         </div>
       )}
 
-      {data.status === "ready" && data.attributes.length === 0 && (
+      {panel.status === "ready" && panel.data.attributes.length === 0 && (
         <p className="mt-3 text-sm text-muted">
           There are no attributes yet.{" "}
-          <Link to="/attributes" className="font-medium text-accent underline underline-offset-2">
+          <Link to="/attributes" className={linkClass}>
             Create one on the Attributes page
           </Link>
           .
         </p>
       )}
 
-      {data.status === "ready" && data.attributes.length > 0 && (
+      {panel.status === "ready" && panel.data.attributes.length > 0 && (
         <ul className="mt-3 divide-y divide-rule rounded-md border border-rule bg-white">
-          {data.attributes.map((attribute) => {
-            const assignment = assignments[attribute.id];
+          {panel.data.attributes.map((attribute) => {
+            const assignment = assignmentOf(attribute.id);
             const isPending = pendingIds.includes(attribute.id);
             const dataType = getDataType(attribute.dataType);
             const TypeIcon = dataType.icon;

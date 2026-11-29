@@ -1,6 +1,7 @@
 import { useId, useState } from "react";
 import { EntityForm, type EntityFormProps } from "./EntityForm";
-import { fieldClass, labelClass } from "./formStyles";
+import { Field } from "./Field";
+import { fieldClass } from "./formStyles";
 
 export interface CategoryFormValues {
   name: string;
@@ -23,10 +24,7 @@ export function CategoryForm({
       namePlaceholder="Vinyl records"
       onSubmit={(name) => onSubmit({ name, description: description.trim() || null })}
     >
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor={descriptionId} className={labelClass}>
-          Description <span className="font-normal text-muted">(optional)</span>
-        </label>
+      <Field id={descriptionId} label="Description" optional>
         <textarea
           id={descriptionId}
           rows={2}
@@ -35,7 +33,7 @@ export function CategoryForm({
           onChange={(event) => setDescription(event.target.value)}
           className={`${fieldClass} resize-y`}
         />
-      </div>
+      </Field>
     </EntityForm>
   );
 }

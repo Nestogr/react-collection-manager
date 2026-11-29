@@ -13,7 +13,7 @@ import type { EditableListOptions } from "../hooks/useEditableList";
 const OPTIONS: EditableListOptions<Category, CategoryFormValues> = {
   load: getCategories,
   create: (values) => createCategory(values.name, values.description),
-  update: (id, values) => updateCategory(id, values.name, values.description),
+  update: (category, values) => updateCategory(category.id, values.name, values.description),
   remove: deleteCategory,
   isUnchanged: (category, values) =>
     category.name === values.name && category.description === values.description,
