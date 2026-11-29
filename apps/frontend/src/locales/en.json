@@ -37,9 +37,18 @@
     "title": "Home"
   },
   "dataTypes": {
-    "text": { "label": "Text", "example": "Words, like a publisher or a condition" },
-    "number": { "label": "Number", "example": "Amounts, like a price or a year" },
-    "date": { "label": "Date", "example": "Days, like when you got it" }
+    "text": {
+      "label": "Text",
+      "example": "Words, like a publisher or a condition"
+    },
+    "number": {
+      "label": "Number",
+      "example": "Amounts, like a price or a year"
+    },
+    "date": {
+      "label": "Date",
+      "example": "Days, like when you got it"
+    }
   },
   "categories": {
     "title": "Categories",
@@ -135,7 +144,9 @@
       "date": "Enter a valid date for {{name}}."
     },
     "valueRequired": "{{name}} is required.",
-    "imageLinkInvalid": "Enter a full link, starting with https://."
+    "imageLinkInvalid": "Enter a full link, starting with https://.",
+    "missingRequired_one": "Missing {{names, list}}, which is required. Edit the item to fill it in.",
+    "missingRequired_other": "Missing {{names, list}}, which are required. Edit the item to fill them in."
   },
   "imageField": {
     "label": "Image",

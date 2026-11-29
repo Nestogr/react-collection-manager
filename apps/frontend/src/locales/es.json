@@ -144,7 +144,9 @@
       "date": "Escribe una fecha válida para {{name}}."
     },
     "valueRequired": "{{name}} es obligatorio.",
-    "imageLinkInvalid": "Escribe un enlace completo, que empiece por https://."
+    "imageLinkInvalid": "Escribe un enlace completo, que empiece por https://.",
+    "missingRequired_one": "Falta {{names, list}}, que es obligatorio. Edita el artículo para añadirlo.",
+    "missingRequired_other": "Faltan {{names, list}}, que son obligatorios. Edita el artículo para añadirlos."
   },
   "imageField": {
     "label": "Imagen",

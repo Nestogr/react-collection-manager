@@ -1,4 +1,4 @@
-import { Folder } from "lucide-react";
+import { Folder, TriangleAlert } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Category, Item } from "shared";
 import type { RowState } from "../hooks/useEditableList";
@@ -50,6 +50,15 @@ export function ItemRow({ item, categoryName, categories, state }: ItemRowProps)
           {item.description && (
             <p className="mt-1 text-sm break-words whitespace-pre-line text-muted">
               {item.description}
+            </p>
+          )}
+          {item.missingRequired.length > 0 && (
+            <p className="mt-2 flex items-start gap-1.5 text-sm text-warning">
+              <TriangleAlert size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
+              {t("items.missingRequired", {
+                names: item.missingRequired,
+                count: item.missingRequired.length,
+              })}
             </p>
           )}
         </div>
