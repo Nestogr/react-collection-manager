@@ -1,7 +1,7 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router";
 import { Trans, useTranslation } from "react-i18next";
-import type { Category, Item } from "shared";
+import type { Category, CategoryAttributeWithAttribute, Item } from "shared";
 import { useAsync } from "../hooks/useAsync";
 import type { FormHandlers } from "../hooks/useEditableList";
 import { getCategoryAttributes } from "../services/category-attribute.service";
@@ -97,6 +97,21 @@ export function ItemForm({
     return edits[attributeId] ?? savedValues?.get(attributeId) ?? "";
   }
 
+  function isMissing(field: CategoryAttributeWithAttribute) {
+    return field.required && valueOf(field.attributeId).trim() === "";
+  }
+
+  function requiredMessage(field: CategoryAttributeWithAttribute) {
+    return t("items.valueRequired", { name: field.attributeName });
+  }
+
+  const missingErrors: Record<number, string> =
+    item && !categoryChanged && fields
+      ? Object.fromEntries(
+          fields.filter(isMissing).map((field) => [field.attributeId, requiredMessage(field)])
+        )
+      : {};
+
   function validate() {
     if (imageLinkRef.current?.validity.typeMismatch) {
       setImageLinkInvalid(true);
@@ -112,13 +127,12 @@ export function ItemForm({
 
     const errors: Record<number, string> = {};
     for (const field of fields) {
-      const value = valueOf(field.attributeId).trim();
       if (inputRefs.current.get(field.attributeId)?.validity.badInput) {
         errors[field.attributeId] = t(`items.invalidValue.${field.attributeDataType}`, {
           name: field.attributeName,
         });
-      } else if (field.required && value === "") {
-        errors[field.attributeId] = t("items.valueRequired", { name: field.attributeName });
+      } else if (isMissing(field)) {
+        errors[field.attributeId] = requiredMessage(field);
       }
     }
     setFieldErrors(errors);
@@ -220,7 +234,7 @@ export function ItemForm({
           <AttributeFields
             idPrefix={fieldIdPrefix}
             fields={fields}
-            errors={fieldErrors}
+            errors={{ ...missingErrors, ...fieldErrors }}
             inputRefs={inputRefs}
             valueOf={valueOf}
             onChange={changeAttribute}
