@@ -12,7 +12,7 @@ export class AttributeController {
     try {
       const response = await getAttributes();
       return res.status(200).json(response);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch attributes" });
     }
   }
@@ -24,7 +24,7 @@ export class AttributeController {
       return response
         ? res.status(200).json(response)
         : res.status(404).json({ error: "Attribute not found" });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch attribute" });
     }
   }
@@ -33,7 +33,7 @@ export class AttributeController {
     try {
       const result = await createAttribute(req.body.name, req.body.dataType);
       return res.status(201).json(result);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to create attribute" });
     }
   }
@@ -49,7 +49,7 @@ export class AttributeController {
             name: req.body.name,
             dataType: req.body.dataType,
           });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to update attribute" });
     }
   }
@@ -61,7 +61,7 @@ export class AttributeController {
       return result.affectedRows === 0
         ? res.status(404).json({ error: "Attribute not found" })
         : res.status(204).json();
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to delete attribute" });
     }
   }

@@ -6,7 +6,7 @@ export class ItemController {
     try {
       const response = await getItems();
       return res.status(200).json(response);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch items" });
     }
   }
@@ -18,7 +18,7 @@ export class ItemController {
       return response
         ? res.status(200).json(response)
         : res.status(404).json({ error: "Item not found" });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch item" });
     }
   }
@@ -32,7 +32,7 @@ export class ItemController {
         req.body.image ?? null
       );
       return res.status(201).json(result);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to create item" });
     }
   }
@@ -56,7 +56,7 @@ export class ItemController {
             description: req.body.description ?? null,
             image: req.body.image ?? null,
           });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to update item" });
     }
   }
@@ -68,7 +68,7 @@ export class ItemController {
       return result.affectedRows === 0
         ? res.status(404).json({ error: "Item not found" })
         : res.status(204).json();
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to delete item" });
     }
   }

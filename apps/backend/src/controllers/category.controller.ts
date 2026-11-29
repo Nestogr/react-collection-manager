@@ -12,7 +12,7 @@ export class CategoryController {
     try {
       const response = await getCategories();
       return res.status(200).json(response);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch categories" });
     }
   }
@@ -24,7 +24,7 @@ export class CategoryController {
       return response
         ? res.status(200).json(response)
         : res.status(404).json({ error: "Category not found" });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch category" });
     }
   }
@@ -33,7 +33,7 @@ export class CategoryController {
     try {
       const result = await createCategory(req.body.name, req.body.description ?? null);
       return res.status(201).json(result);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to create category" });
     }
   }
@@ -49,7 +49,7 @@ export class CategoryController {
             name: req.body.name,
             description: req.body.description ?? null,
           });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to update category" });
     }
   }
@@ -61,7 +61,7 @@ export class CategoryController {
       return result.affectedRows === 0
         ? res.status(404).json({ error: "Category not found" })
         : res.status(204).json();
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to delete category" });
     }
   }

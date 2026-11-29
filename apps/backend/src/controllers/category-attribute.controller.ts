@@ -12,7 +12,7 @@ export class CategoryAttributeController {
       const categoryId = Number(req.params.categoryId);
       const response = await getAttributesByCategory(categoryId);
       return res.status(200).json(response);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch category attributes" });
     }
   }
@@ -26,7 +26,7 @@ export class CategoryAttributeController {
         req.body.required ?? false
       );
       return res.status(201).json(result);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to assign attribute" });
     }
   }
@@ -43,7 +43,7 @@ export class CategoryAttributeController {
             attributeId,
             required: req.body.required ?? false,
           });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to update attribute" });
     }
   }
@@ -56,7 +56,7 @@ export class CategoryAttributeController {
       return result.affectedRows === 0
         ? res.status(404).json({ error: "Category-Attribute relation not found" })
         : res.status(204).json();
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to unassign attribute" });
     }
   }

@@ -12,7 +12,7 @@ export class ItemAttributeValueController {
       const itemId = Number(req.params.itemId);
       const response = await getAttributesByItem(itemId);
       return res.status(200).json(response);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to fetch item attributes" });
     }
   }
@@ -22,7 +22,7 @@ export class ItemAttributeValueController {
       const itemId = Number(req.params.itemId);
       const result = await assignAttribute(itemId, Number(req.body.attributeId), req.body.value);
       return res.status(201).json(result);
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to assign attribute" });
     }
   }
@@ -39,7 +39,7 @@ export class ItemAttributeValueController {
             attributeId,
             value: req.body.value,
           });
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to update attribute" });
     }
   }
@@ -52,7 +52,7 @@ export class ItemAttributeValueController {
       return result.affectedRows === 0
         ? res.status(404).json({ error: "Item-Attribute relation not found" })
         : res.status(204).json();
-    } catch (error) {
+    } catch {
       return res.status(500).json({ error: "Failed to unassign attribute" });
     }
   }
