@@ -9,36 +9,22 @@ import { ItemForm, type ItemFormValues } from "../components/ItemForm";
 import { ItemRow } from "../components/ItemRow";
 import { RetryAlert } from "../components/RetryAlert";
 import { buttonStyles } from "../components/buttonStyles";
-import { fieldClass, labelClass } from "../components/formStyles";
+import { controlClass, labelClass } from "../components/formStyles";
 import { useAsync } from "../hooks/useAsync";
 import type { EditableListOptions } from "../hooks/useEditableList";
 
 const OPTIONS: EditableListOptions<Item, ItemFormValues> = {
   load: getItems,
-  create: (values) =>
-    createItem(
-      values.name,
-      values.categoryId,
-      values.description,
-      values.image,
-      values.attributeValues
-    ),
-  update: (item, values) =>
-    updateItem(
-      item.id,
-      values.name,
-      values.categoryId,
-      values.description,
-      values.image,
-      values.attributeValues
-    ),
+  create: ({ input }) => createItem(input),
+  update: (item, { input }) => updateItem(item.id, input),
   remove: deleteItem,
-  isUnchanged: (item, values) =>
-    item.name === values.name &&
-    item.categoryId === values.categoryId &&
-    item.description === values.description &&
-    item.image === values.image &&
-    !values.attributesChanged,
+  isUnchanged: (item, { input, attributesChanged }) =>
+    item.name === input.name &&
+    item.categoryId === input.categoryId &&
+    item.description === input.description &&
+    item.image === input.image &&
+    input.imageFile === null &&
+    !attributesChanged,
   loadErrorMessage: "The items couldn't be loaded.",
   deleteErrorMessage: "The item wasn't deleted. Try again.",
 };
@@ -109,7 +95,7 @@ export function ItemsPage() {
               onChange={(event) =>
                 setFilterCategoryId(event.target.value === "" ? null : Number(event.target.value))
               }
-              className={`${fieldClass} w-auto`}
+              className={controlClass}
             >
               <option value="">All categories</option>
               {categories.map((category) => (

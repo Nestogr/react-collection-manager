@@ -1,23 +1,22 @@
 import { useId, useRef, useState } from "react";
 import { Link } from "react-router";
-import type { Category, Item, ItemAttributeValueInput } from "shared";
+import type { Category, Item } from "shared";
 import { useAsync } from "../hooks/useAsync";
 import type { FormHandlers } from "../hooks/useEditableList";
 import { getCategoryAttributes } from "../services/category-attribute.service";
 import { getItemAttributeValueMap } from "../services/item-attribute-value.service";
+import type { ItemInput } from "../services/item.service";
+import { isUploadedImage } from "../utils/images";
 import { sortBy } from "../utils/listState";
 import { AttributeFields } from "./AttributeFields";
 import { EntityForm } from "./EntityForm";
 import { Field } from "./Field";
+import { ImageField, type ImageValue } from "./ImageField";
 import { RetryAlert } from "./RetryAlert";
-import { errorClass, fieldClass, fieldErrorProps, labelClass, linkClass } from "./formStyles";
+import { errorClass, fieldClass, labelClass, linkClass } from "./formStyles";
 
 export interface ItemFormValues {
-  name: string;
-  categoryId: number;
-  description: string | null;
-  image: string | null;
-  attributeValues: ItemAttributeValueInput[];
+  input: ItemInput;
   attributesChanged: boolean;
 }
 
@@ -31,6 +30,17 @@ interface ItemFormProps extends FormHandlers<ItemFormValues, Item> {
 const ITEM_NAME_MAX_LENGTH = 150;
 const NO_SAVED_VALUES = new Map<number, string>();
 
+function initialImage(image: string | null | undefined): ImageValue {
+  if (!image) return { kind: "link", url: "" };
+  return isUploadedImage(image) ? { kind: "upload", path: image } : { kind: "link", url: image };
+}
+
+function imagePath(value: ImageValue): string | null {
+  if (value.kind === "upload") return value.path;
+  if (value.kind === "link") return value.url.trim() || null;
+  return null;
+}
+
 export function ItemForm({
   item,
   categories,
@@ -43,16 +53,15 @@ export function ItemForm({
     item?.categoryId ?? defaultCategoryId ?? categories[0]!.id
   );
   const [description, setDescription] = useState(item?.description ?? "");
-  const [image, setImage] = useState(item?.image ?? "");
+  const [image, setImage] = useState<ImageValue>(() => initialImage(item?.image));
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<number, string>>({});
   const [triedBeforeReady, setTriedBeforeReady] = useState(false);
-  const [imageInvalid, setImageInvalid] = useState(false);
-  const imageRef = useRef<HTMLInputElement>(null);
+  const [imageLinkInvalid, setImageLinkInvalid] = useState(false);
+  const imageLinkRef = useRef<HTMLInputElement>(null);
   const inputRefs = useRef(new Map<number, HTMLInputElement>());
   const categoryFieldId = useId();
   const descriptionId = useId();
-  const imageId = useId();
   const fieldIdPrefix = useId();
 
   const fieldsQuery = useAsync(
@@ -87,12 +96,12 @@ export function ItemForm({
   }
 
   function validate() {
-    if (imageRef.current?.validity.typeMismatch) {
-      setImageInvalid(true);
-      imageRef.current.focus();
+    if (imageLinkRef.current?.validity.typeMismatch) {
+      setImageLinkInvalid(true);
+      imageLinkRef.current.focus();
       return false;
     }
-    setImageInvalid(false);
+    setImageLinkInvalid(false);
 
     if (!fields || !isReady) {
       setTriedBeforeReady(true);
@@ -131,11 +140,14 @@ export function ItemForm({
           .map(([attributeId, value]) => ({ attributeId, value }));
 
     return onSubmit({
-      name,
-      categoryId,
-      description: description.trim() || null,
-      image: image.trim() || null,
-      attributeValues: [...fieldValues.filter((entry) => entry.value !== ""), ...keptValues],
+      input: {
+        name,
+        categoryId,
+        description: description.trim() || null,
+        image: imagePath(image),
+        imageFile: image.kind === "file" ? image.file : null,
+        attributeValues: [...fieldValues.filter((entry) => entry.value !== ""), ...keptValues],
+      },
       attributesChanged: fieldValues.some(
         (entry) => entry.value !== (saved.get(entry.attributeId) ?? "")
       ),
@@ -233,28 +245,15 @@ export function ItemForm({
         />
       </Field>
 
-      <Field
-        id={imageId}
-        label="Image link"
-        optional
-        error={imageInvalid ? "Enter a full link, starting with https://." : null}
-      >
-        <input
-          ref={imageRef}
-          id={imageId}
-          type="url"
-          inputMode="url"
-          maxLength={255}
-          value={image}
-          placeholder="https://"
-          onChange={(event) => {
-            setImage(event.target.value);
-            setImageInvalid(false);
-          }}
-          {...fieldErrorProps(imageId, imageInvalid ? "invalid" : null)}
-          className={fieldClass}
-        />
-      </Field>
+      <ImageField
+        value={image}
+        linkError={imageLinkInvalid ? "Enter a full link, starting with https://." : null}
+        linkInputRef={imageLinkRef}
+        onChange={(next) => {
+          setImage(next);
+          setImageLinkInvalid(false);
+        }}
+      />
     </EntityForm>
   );
 }

@@ -1,6 +1,7 @@
 import { Folder } from "lucide-react";
 import type { Category, Item } from "shared";
 import type { RowState } from "../hooks/useEditableList";
+import { resolveImageUrl } from "../utils/images";
 import { EditableRow } from "./EditableRow";
 import { ItemForm, type ItemFormValues } from "./ItemForm";
 
@@ -25,7 +26,7 @@ export function ItemRow({ item, categoryName, categories, state }: ItemRowProps)
       <div className="flex gap-4">
         {item.image && (
           <img
-            src={item.image}
+            src={resolveImageUrl(item.image)}
             alt=""
             loading="lazy"
             className="size-14 shrink-0 rounded-md border border-rule bg-slate-50 object-cover"
