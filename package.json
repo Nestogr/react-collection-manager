@@ -13,7 +13,8 @@
     "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
     "build:shared": "npm run build --workspace=packages/shared",
     "build:backend": "npm run build --workspace=apps/backend",
-    "build:frontend": "npm run build --workspace=apps/frontend"
+    "build:frontend": "npm run build --workspace=apps/frontend",
+    "lint": "npm run lint --workspaces --if-present"
   },
   "repository": {
     "type": "git",
