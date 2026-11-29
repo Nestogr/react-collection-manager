@@ -7,6 +7,7 @@ import categoryAttributeRoutes from "./routes/category-attribute.routes.js";
 import itemRoutes from "./routes/item.routes.js";
 import itemAttributeValueRoutes from "./routes/item-attribute-value.routes.js";
 import attributeRoutes from "./routes/attribute.routes.js";
+import { handleErrors } from "./middleware/error-handler.js";
 import { UPLOADS_DIR, UPLOADS_ROUTE } from "./uploads.js";
 
 dotenv.config();
@@ -30,6 +31,8 @@ app.get("/health", async (req, res) => {
     res.status(500).json({ status: "error", database: "disconnected" });
   }
 });
+
+app.use(handleErrors);
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {

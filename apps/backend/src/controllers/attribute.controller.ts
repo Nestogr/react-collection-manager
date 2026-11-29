@@ -1,4 +1,6 @@
 import type { Request, Response } from "express";
+import { ATTRIBUTE_DATA_TYPES } from "shared";
+import { orConflict } from "../db.js";
 import {
   createAttribute,
   deleteAttribute,
@@ -6,63 +8,52 @@ import {
   getAttributes,
   updateAttribute,
 } from "../models/attribute.model.js";
+import { notFound, readBody, readId, readName, readOneOf } from "../validation.js";
+
+const DUPLICATE_NAME_MESSAGE = "An attribute with this name already exists.";
+
+function readAttributeInput(raw: unknown) {
+  const body = readBody(raw);
+  return {
+    name: readName(body.name, 100),
+    dataType: readOneOf(body.dataType, ATTRIBUTE_DATA_TYPES, "dataType"),
+  };
+}
 
 export class AttributeController {
   static async list(req: Request, res: Response) {
-    try {
-      const response = await getAttributes();
-      return res.status(200).json(response);
-    } catch {
-      return res.status(500).json({ error: "Failed to fetch attributes" });
-    }
+    return res.status(200).json(await getAttributes());
   }
 
   static async show(req: Request, res: Response) {
-    try {
-      const id = Number(req.params.id);
-      const response = await getAttributeById(id);
-      return response
-        ? res.status(200).json(response)
-        : res.status(404).json({ error: "Attribute not found" });
-    } catch {
-      return res.status(500).json({ error: "Failed to fetch attribute" });
-    }
+    const attribute = await getAttributeById(readId(req.params.id, "id"));
+    if (!attribute) throw notFound("Attribute");
+    return res.status(200).json(attribute);
   }
 
   static async create(req: Request, res: Response) {
-    try {
-      const result = await createAttribute(req.body.name, req.body.dataType);
-      return res.status(201).json(result);
-    } catch {
-      return res.status(500).json({ error: "Failed to create attribute" });
-    }
+    const input = readAttributeInput(req.body);
+    const attribute = await orConflict(
+      createAttribute(input.name, input.dataType),
+      DUPLICATE_NAME_MESSAGE
+    );
+    return res.status(201).json(attribute);
   }
 
   static async update(req: Request, res: Response) {
-    try {
-      const id = Number(req.params.id);
-      const result = await updateAttribute(id, req.body.name, req.body.dataType);
-      return result.affectedRows === 0
-        ? res.status(404).json({ error: "Attribute not found" })
-        : res.status(200).json({
-            id,
-            name: req.body.name,
-            dataType: req.body.dataType,
-          });
-    } catch {
-      return res.status(500).json({ error: "Failed to update attribute" });
-    }
+    const id = readId(req.params.id, "id");
+    const input = readAttributeInput(req.body);
+    const result = await orConflict(
+      updateAttribute(id, input.name, input.dataType),
+      DUPLICATE_NAME_MESSAGE
+    );
+    if (result.affectedRows === 0) throw notFound("Attribute");
+    return res.status(200).json({ id, ...input });
   }
 
   static async destroy(req: Request, res: Response) {
-    try {
-      const id = Number(req.params.id);
-      const result = await deleteAttribute(id);
-      return result.affectedRows === 0
-        ? res.status(404).json({ error: "Attribute not found" })
-        : res.status(204).json();
-    } catch {
-      return res.status(500).json({ error: "Failed to delete attribute" });
-    }
+    const result = await deleteAttribute(readId(req.params.id, "id"));
+    if (result.affectedRows === 0) throw notFound("Attribute");
+    return res.status(204).json();
   }
 }

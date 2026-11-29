@@ -1,4 +1,5 @@
 import mysql, { type Pool, type PoolConnection } from "mysql2/promise";
+import { HttpError } from "./validation.js";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -33,4 +34,17 @@ export async function withTransaction<T>(
 
 export function isDuplicateEntryError(error: unknown): boolean {
   return (error as { code?: unknown } | null)?.code === "ER_DUP_ENTRY";
+}
+
+export function isMissingReferenceError(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "ER_NO_REFERENCED_ROW_2";
+}
+
+export async function orConflict<T>(write: Promise<T>, message: string): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (isDuplicateEntryError(error)) throw new HttpError(409, message);
+    throw error;
+  }
 }

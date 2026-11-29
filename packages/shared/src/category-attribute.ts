@@ -1,3 +1,5 @@
+import type { AttributeDataType } from "./attribute.js";
+
 export interface CategoryAttribute {
   id: number;
   categoryId: number;
@@ -7,5 +9,5 @@ export interface CategoryAttribute {
 
 export interface CategoryAttributeWithAttribute extends CategoryAttribute {
   attributeName: string;
-  attributeDataType: "text" | "number" | "date";
+  attributeDataType: AttributeDataType;
 }

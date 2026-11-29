@@ -1,63 +1,58 @@
 import type { Request, Response } from "express";
+import { orConflict } from "../db.js";
+import { getAttributeById } from "../models/attribute.model.js";
 import {
-  getAttributesByCategory,
   assignAttribute,
-  updateAttribute,
+  getAttributesByCategory,
   unassignAttribute,
+  updateAttribute,
 } from "../models/category-attribute.model.js";
+import { getCategoryById } from "../models/category.model.js";
+import { notFound, readBody, readBoolean, readId, ValidationError } from "../validation.js";
+
+const RELATION = "Category-Attribute relation";
+
+async function requireCategory(categoryId: number) {
+  if (!(await getCategoryById(categoryId))) throw notFound("Category");
+}
 
 export class CategoryAttributeController {
   static async list(req: Request, res: Response) {
-    try {
-      const categoryId = Number(req.params.categoryId);
-      const response = await getAttributesByCategory(categoryId);
-      return res.status(200).json(response);
-    } catch {
-      return res.status(500).json({ error: "Failed to fetch category attributes" });
-    }
+    const categoryId = readId(req.params.categoryId, "categoryId");
+    await requireCategory(categoryId);
+    return res.status(200).json(await getAttributesByCategory(categoryId));
   }
 
   static async create(req: Request, res: Response) {
-    try {
-      const categoryId = Number(req.params.categoryId);
-      const result = await assignAttribute(
-        categoryId,
-        Number(req.body.attributeId),
-        req.body.required ?? false
-      );
-      return res.status(201).json(result);
-    } catch {
-      return res.status(500).json({ error: "Failed to assign attribute" });
+    const categoryId = readId(req.params.categoryId, "categoryId");
+    const body = readBody(req.body);
+    const attributeId = readId(body.attributeId, "attributeId");
+    const required = readBoolean(body.required, "required", false);
+    await requireCategory(categoryId);
+    if (!(await getAttributeById(attributeId))) {
+      throw new ValidationError("attributeId doesn't match any attribute.");
     }
+    const relation = await orConflict(
+      assignAttribute(categoryId, attributeId, required),
+      "This attribute is already assigned to the category."
+    );
+    return res.status(201).json(relation);
   }
 
   static async update(req: Request, res: Response) {
-    try {
-      const categoryId = Number(req.params.categoryId);
-      const attributeId = Number(req.params.attributeId);
-      const result = await updateAttribute(categoryId, attributeId, req.body.required ?? false);
-      return result.affectedRows === 0
-        ? res.status(404).json({ error: "Category-Attribute relation not found" })
-        : res.status(200).json({
-            categoryId,
-            attributeId,
-            required: req.body.required ?? false,
-          });
-    } catch {
-      return res.status(500).json({ error: "Failed to update attribute" });
-    }
+    const categoryId = readId(req.params.categoryId, "categoryId");
+    const attributeId = readId(req.params.attributeId, "attributeId");
+    const required = readBoolean(readBody(req.body).required, "required");
+    const result = await updateAttribute(categoryId, attributeId, required);
+    if (result.affectedRows === 0) throw notFound(RELATION);
+    return res.status(200).json({ categoryId, attributeId, required });
   }
 
   static async destroy(req: Request, res: Response) {
-    try {
-      const categoryId = Number(req.params.categoryId);
-      const attributeId = Number(req.params.attributeId);
-      const result = await unassignAttribute(categoryId, attributeId);
-      return result.affectedRows === 0
-        ? res.status(404).json({ error: "Category-Attribute relation not found" })
-        : res.status(204).json();
-    } catch {
-      return res.status(500).json({ error: "Failed to unassign attribute" });
-    }
+    const categoryId = readId(req.params.categoryId, "categoryId");
+    const attributeId = readId(req.params.attributeId, "attributeId");
+    const result = await unassignAttribute(categoryId, attributeId);
+    if (result.affectedRows === 0) throw notFound(RELATION);
+    return res.status(204).json();
   }
 }

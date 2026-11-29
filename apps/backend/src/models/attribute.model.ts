@@ -1,6 +1,6 @@
 import { pool } from "../db.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import type { Attribute } from "shared";
+import type { Attribute, AttributeDataType } from "shared";
 
 function mapAttribute(row: RowDataPacket): Attribute {
   return {
@@ -22,7 +22,7 @@ export async function getAttributeById(id: number): Promise<Attribute | null> {
 
 export async function createAttribute(
   name: string,
-  dataType: "text" | "number" | "date"
+  dataType: AttributeDataType
 ): Promise<Attribute> {
   const [result] = await pool.query<ResultSetHeader>(
     "INSERT INTO attributes (name, data_type) VALUES (?, ?)",
@@ -34,7 +34,7 @@ export async function createAttribute(
 export async function updateAttribute(
   id: number,
   name: string,
-  dataType: "text" | "number" | "date"
+  dataType: AttributeDataType
 ): Promise<ResultSetHeader> {
   const [result] = await pool.query<ResultSetHeader>(
     "UPDATE attributes SET name = ?, data_type = ? WHERE id = ?",

@@ -1,4 +1,5 @@
 import type { Request, Response } from "express";
+import { orConflict } from "../db.js";
 import {
   createCategory,
   deleteCategory,
@@ -8,66 +9,55 @@ import {
 } from "../models/category.model.js";
 import { getItemImagesByCategory } from "../models/item.model.js";
 import { removeUploadedImage } from "../uploads.js";
+import { notFound, readBody, readId, readName, readOptionalText } from "../validation.js";
+
+const DUPLICATE_NAME_MESSAGE = "A category with this name already exists.";
+
+function readCategoryInput(raw: unknown) {
+  const body = readBody(raw);
+  return {
+    name: readName(body.name, 100),
+    description: readOptionalText(body.description, "description"),
+  };
+}
 
 export class CategoryController {
   static async list(req: Request, res: Response) {
-    try {
-      const response = await getCategories();
-      return res.status(200).json(response);
-    } catch {
-      return res.status(500).json({ error: "Failed to fetch categories" });
-    }
+    return res.status(200).json(await getCategories());
   }
 
   static async show(req: Request, res: Response) {
-    try {
-      const id = Number(req.params.id);
-      const response = await getCategoryById(id);
-      return response
-        ? res.status(200).json(response)
-        : res.status(404).json({ error: "Category not found" });
-    } catch {
-      return res.status(500).json({ error: "Failed to fetch category" });
-    }
+    const category = await getCategoryById(readId(req.params.id, "id"));
+    if (!category) throw notFound("Category");
+    return res.status(200).json(category);
   }
 
   static async create(req: Request, res: Response) {
-    try {
-      const result = await createCategory(req.body.name, req.body.description ?? null);
-      return res.status(201).json(result);
-    } catch {
-      return res.status(500).json({ error: "Failed to create category" });
-    }
+    const input = readCategoryInput(req.body);
+    const category = await orConflict(
+      createCategory(input.name, input.description),
+      DUPLICATE_NAME_MESSAGE
+    );
+    return res.status(201).json(category);
   }
 
   static async update(req: Request, res: Response) {
-    try {
-      const id = Number(req.params.id);
-      const result = await updateCategory(id, req.body.name, req.body.description ?? null);
-      return result.affectedRows === 0
-        ? res.status(404).json({ error: "Category not found" })
-        : res.status(200).json({
-            id,
-            name: req.body.name,
-            description: req.body.description ?? null,
-          });
-    } catch {
-      return res.status(500).json({ error: "Failed to update category" });
-    }
+    const id = readId(req.params.id, "id");
+    const input = readCategoryInput(req.body);
+    const result = await orConflict(
+      updateCategory(id, input.name, input.description),
+      DUPLICATE_NAME_MESSAGE
+    );
+    if (result.affectedRows === 0) throw notFound("Category");
+    return res.status(200).json({ id, ...input });
   }
 
   static async destroy(req: Request, res: Response) {
-    try {
-      const id = Number(req.params.id);
-      const images = await getItemImagesByCategory(id);
-      const result = await deleteCategory(id);
-      if (result.affectedRows === 0) {
-        return res.status(404).json({ error: "Category not found" });
-      }
-      await Promise.all(images.map((image) => removeUploadedImage(image)));
-      return res.status(204).json();
-    } catch {
-      return res.status(500).json({ error: "Failed to delete category" });
-    }
+    const id = readId(req.params.id, "id");
+    const images = await getItemImagesByCategory(id);
+    const result = await deleteCategory(id);
+    if (result.affectedRows === 0) throw notFound("Category");
+    await Promise.all(images.map((image) => removeUploadedImage(image)));
+    return res.status(204).json();
   }
 }

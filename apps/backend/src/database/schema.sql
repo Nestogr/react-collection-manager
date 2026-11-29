@@ -41,5 +41,6 @@ CREATE TABLE IF NOT EXISTS item_attribute_values
     attribute_id INT NOT NULL,
     value        TEXT,
     FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE,
-    FOREIGN KEY (attribute_id) REFERENCES attributes (id) ON DELETE CASCADE
+    FOREIGN KEY (attribute_id) REFERENCES attributes (id) ON DELETE CASCADE,
+    UNIQUE KEY unique_item_attribute (item_id, attribute_id)
 );
