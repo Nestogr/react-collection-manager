@@ -11,6 +11,7 @@ import {
   updateCategoryAttribute,
 } from "../services/category-attribute.service";
 import { getDataType } from "../utils/dataTypes";
+import { ROUTES } from "../utils/routes";
 import { buttonStyles } from "./buttonStyles";
 import { useAsync } from "../hooks/useAsync";
 import { RetryAlert } from "./RetryAlert";
@@ -167,7 +168,7 @@ export function CategoryAttributesPanel({
         <p className="mt-3 text-sm text-muted">
           <Trans
             i18nKey="categoryAttributes.empty"
-            components={{ a: <Link to="/attributes" className={linkClass} /> }}
+            components={{ a: <Link to={ROUTES.attributes} className={linkClass} /> }}
           />
         </p>
       )}

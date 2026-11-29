@@ -28,13 +28,10 @@
     "copyright": "© {{year}} {{appName}}"
   },
   "nav": {
-    "home": "Inicio",
     "categories": "Categorías",
     "attributes": "Atributos",
-    "items": "Artículos"
-  },
-  "home": {
-    "title": "Inicio"
+    "collection": "Colección",
+    "organize": "Organizar"
   },
   "dataTypes": {
     "text": {
@@ -106,29 +103,19 @@
     "confirmDelete": "Eliminar atributo"
   },
   "items": {
-    "title": "Artículos",
-    "description": "Todo lo que hay en tu colección, con los detalles que registra su categoría.",
     "new": "Nuevo artículo",
-    "loading": "Cargando artículos…",
-    "emptyTitle": "Todavía no hay artículos",
-    "emptyDescription": "Añade lo primero de tu colección.",
     "emptyAction": "Añade tu primer artículo",
     "add": "Añadir artículo",
-    "loadError": "No se han podido cargar los artículos.",
     "deleteError": "No se ha eliminado el artículo. Inténtalo de nuevo.",
     "saveError": "No se ha guardado el artículo. Inténtalo de nuevo.",
     "nameRequired": "Ponle un nombre al artículo.",
-    "nameTaken": "Ya hay un artículo llamado \"{{name}}\" en {{category}}. Elige otro nombre.",
     "namePlaceholder": "Abbey Road",
     "deleteMessage": "¿Eliminar «{{name}}»? También se eliminan sus detalles guardados.",
     "confirmDelete": "Eliminar artículo",
-    "categoriesLoadError": "No se han podido cargar las categorías.",
     "noCategoriesTitle": "Crea primero una categoría",
     "noCategoriesDescription": "Cada artículo pertenece a una categoría, como vinilos o cómics. En cuanto tengas una, podrás empezar a añadir artículos.",
     "goToCategories": "Ir a categorías",
-    "filterLabel": "Mostrar",
     "allCategories": "Todas las categorías",
-    "filterEmpty": "Todavía no hay artículos en {{category}}.",
     "category": "Categoría",
     "categoryChangeHint": "Los detalles que {{category}} no usa se eliminan al guardar.",
     "details": "Detalles",
@@ -146,7 +133,14 @@
     "valueRequired": "{{name}} es obligatorio.",
     "imageLinkInvalid": "Escribe un enlace completo, que empiece por https://.",
     "missingRequired_one": "Falta {{names, list}}, que es obligatorio. Edita el artículo para añadirlo.",
-    "missingRequired_other": "Faltan {{names, list}}, que son obligatorios. Edita el artículo para añadirlos."
+    "missingRequired_other": "Faltan {{names, list}}, que son obligatorios. Edita el artículo para añadirlos.",
+    "loadItemError": "No se ha podido cargar este artículo.",
+    "loadingItem": "Cargando artículo…",
+    "notFoundTitle": "Este artículo no existe",
+    "notFoundDescription": "Puede que se haya eliminado. Vuelve a tus artículos para buscar lo que querías.",
+    "noValue": "Sin valor",
+    "requiredNoValue": "Obligatorio, todavía sin valor",
+    "newDescription": "Elige primero su categoría: decide qué detalles puedes rellenar."
   },
   "imageField": {
     "label": "Imagen",
@@ -193,5 +187,23 @@
     "UNKNOWN_CATEGORY": "Esa categoría ya no existe. Recarga la página.",
     "UNKNOWN_ATTRIBUTE": "Ese atributo ya no existe. Recarga la página.",
     "ATTRIBUTE_NOT_IN_CATEGORY": "Uno de los detalles no pertenece a esta categoría. Recarga la página."
+  },
+  "collection": {
+    "title": "Colección",
+    "description": "Todo lo que tienes, de un vistazo. Abre un artículo para ver todos sus detalles.",
+    "loading": "Cargando tu colección…",
+    "loadError": "No se ha podido cargar tu colección.",
+    "emptyTitle": "Tu colección está vacía",
+    "emptyDescription": "Añade lo primero que coleccionas. Aparecerá aquí con su imagen y sus detalles.",
+    "search": "Buscar",
+    "searchPlaceholder": "Buscar por nombre",
+    "results_one": "{{count}} artículo",
+    "results_other": "{{count}} artículos",
+    "needsAttention_one": "Solo el artículo al que le faltan datos obligatorios",
+    "needsAttention_other": "Solo los {{count}} artículos a los que les faltan datos obligatorios",
+    "missingBadge": "Faltan datos",
+    "noMatches": "Ningún artículo coincide con estos filtros.",
+    "clearFilters": "Quitar filtros",
+    "back": "Volver a la colección"
   }
 }

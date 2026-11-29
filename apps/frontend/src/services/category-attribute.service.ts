@@ -1,5 +1,6 @@
 import { apiClient } from "./apiClient";
 import type { CategoryAttribute, CategoryAttributeWithAttribute } from "shared";
+import { sortBy } from "../utils/listState";
 
 export async function getCategoryAttributes(
   categoryId: number
@@ -8,6 +9,12 @@ export async function getCategoryAttributes(
     `/categories/${categoryId}/attributes`
   );
   return response.data;
+}
+
+export async function getSortedCategoryAttributes(
+  categoryId: number
+): Promise<CategoryAttributeWithAttribute[]> {
+  return sortBy(await getCategoryAttributes(categoryId), (field) => field.attributeName);
 }
 
 export async function assignCategoryAttribute(

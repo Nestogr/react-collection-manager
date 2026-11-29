@@ -28,13 +28,10 @@
     "copyright": "© {{year}} {{appName}}"
   },
   "nav": {
-    "home": "Home",
     "categories": "Categories",
     "attributes": "Attributes",
-    "items": "Items"
-  },
-  "home": {
-    "title": "Home"
+    "collection": "Collection",
+    "organize": "Organize"
   },
   "dataTypes": {
     "text": {
@@ -106,29 +103,19 @@
     "confirmDelete": "Delete attribute"
   },
   "items": {
-    "title": "Items",
-    "description": "Everything in your collection, with the details its category records.",
     "new": "New item",
-    "loading": "Loading items…",
-    "emptyTitle": "No items yet",
-    "emptyDescription": "Add the first thing in your collection.",
     "emptyAction": "Add your first item",
     "add": "Add item",
-    "loadError": "The items couldn't be loaded.",
     "deleteError": "The item wasn't deleted. Try again.",
     "saveError": "The item wasn't saved. Try again.",
     "nameRequired": "Give the item a name.",
-    "nameTaken": "There's already an item called \"{{name}}\" in {{category}}. Choose a different name.",
     "namePlaceholder": "Abbey Road",
     "deleteMessage": "Delete “{{name}}”? Its saved details are deleted too.",
     "confirmDelete": "Delete item",
-    "categoriesLoadError": "The categories couldn't be loaded.",
     "noCategoriesTitle": "Create a category first",
     "noCategoriesDescription": "Every item belongs to a category, like vinyl records or comics. Once you have one, you can start adding items.",
     "goToCategories": "Go to categories",
-    "filterLabel": "Show",
     "allCategories": "All categories",
-    "filterEmpty": "There are no items in {{category}} yet.",
     "category": "Category",
     "categoryChangeHint": "Details that {{category}} doesn't use are removed when you save.",
     "details": "Details",
@@ -146,7 +133,14 @@
     "valueRequired": "{{name}} is required.",
     "imageLinkInvalid": "Enter a full link, starting with https://.",
     "missingRequired_one": "Missing {{names, list}}, which is required. Edit the item to fill it in.",
-    "missingRequired_other": "Missing {{names, list}}, which are required. Edit the item to fill them in."
+    "missingRequired_other": "Missing {{names, list}}, which are required. Edit the item to fill them in.",
+    "loadItemError": "This item couldn't be loaded.",
+    "loadingItem": "Loading item…",
+    "notFoundTitle": "This item doesn't exist",
+    "notFoundDescription": "It may have been deleted. Go back to your items to find what you were looking for.",
+    "noValue": "No value",
+    "requiredNoValue": "Required, no value yet",
+    "newDescription": "Choose its category first: it decides which details you can fill in."
   },
   "imageField": {
     "label": "Image",
@@ -193,5 +187,23 @@
     "UNKNOWN_CATEGORY": "That category no longer exists. Reload the page.",
     "UNKNOWN_ATTRIBUTE": "That attribute no longer exists. Reload the page.",
     "ATTRIBUTE_NOT_IN_CATEGORY": "One of the details doesn't belong to this category. Reload the page."
+  },
+  "collection": {
+    "title": "Collection",
+    "description": "Everything you have, at a glance. Open an item to see all its details.",
+    "loading": "Loading your collection…",
+    "loadError": "Your collection couldn't be loaded.",
+    "emptyTitle": "Your collection is empty",
+    "emptyDescription": "Add the first thing you collect. It will show up here with its image and details.",
+    "search": "Search",
+    "searchPlaceholder": "Search by name",
+    "results_one": "{{count}} item",
+    "results_other": "{{count}} items",
+    "needsAttention_one": "Only the item missing required details",
+    "needsAttention_other": "Only the {{count}} items missing required details",
+    "missingBadge": "Missing details",
+    "noMatches": "No items match these filters.",
+    "clearFilters": "Clear filters",
+    "back": "Back to the collection"
   }
 }

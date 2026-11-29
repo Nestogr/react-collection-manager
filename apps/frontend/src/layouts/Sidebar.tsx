@@ -1,24 +1,61 @@
 import { useId, type KeyboardEvent, type Ref } from "react";
-import { Folder, House, Languages, ListChecks, type LucideIcon, Package, X } from "lucide-react";
-import { NavLink } from "react-router";
+import { Folder, LayoutGrid, Languages, ListChecks, type LucideIcon, X } from "lucide-react";
+import { NavLink, useMatch } from "react-router";
 import { useTranslation } from "react-i18next";
-import { buttonStyles } from "../components/buttonStyles";
+import { buttonStyles, focusRing } from "../components/buttonStyles";
 import { fieldClass, labelClass } from "../components/formStyles";
 import { LANGUAGE_NAMES, LANGUAGES } from "../i18n";
+import { ROUTES } from "../utils/routes";
 import { Brand } from "./Brand";
 
-export interface SidebarLink {
-  labelKey: string;
-  path: string;
+interface SidebarNavLinkProps {
+  to: string;
   icon: LucideIcon;
+  label: string;
+  highlighted?: boolean;
+  linkRef?: Ref<HTMLAnchorElement>;
+  onNavigate: () => void;
 }
 
-const routes: SidebarLink[] = [
-  { labelKey: "nav.home", path: "/", icon: House },
-  { labelKey: "nav.categories", path: "/categories", icon: Folder },
-  { labelKey: "nav.attributes", path: "/attributes", icon: ListChecks },
-  { labelKey: "nav.items", path: "/items", icon: Package },
-];
+function SidebarNavLink({
+  to,
+  icon: Icon,
+  label,
+  highlighted = false,
+  linkRef,
+  onNavigate,
+}: SidebarNavLinkProps) {
+  return (
+    <li>
+      <NavLink
+        ref={linkRef}
+        to={to}
+        end
+        onClick={onNavigate}
+        className={({ isActive }) =>
+          `group flex items-center gap-3 rounded-md border px-3 py-2 text-sm font-medium transition-colors ${focusRing} ${
+            isActive || highlighted
+              ? "border-rule bg-white text-ink shadow-xs"
+              : "border-transparent text-muted hover:bg-slate-100 hover:text-ink"
+          }`
+        }
+      >
+        {({ isActive }) => (
+          <>
+            <Icon
+              size={18}
+              aria-hidden="true"
+              className={`shrink-0 transition-colors ${
+                isActive || highlighted ? "text-accent" : "text-slate-400 group-hover:text-ink"
+              }`}
+            />
+            {label}
+          </>
+        )}
+      </NavLink>
+    </li>
+  );
+}
 
 interface SidebarProps {
   id: string;
@@ -32,6 +69,8 @@ interface SidebarProps {
 export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigate }: SidebarProps) {
   const { t, i18n } = useTranslation();
   const languageId = useId();
+  const organizeId = useId();
+  const isOnItemPage = useMatch(`${ROUTES.itemsRoot}/*`) !== null;
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (isDrawer && event.key === "Escape") onClose();
@@ -62,39 +101,32 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
       </div>
 
       <ul className="flex flex-col gap-0.5">
-        {routes.map((link, index) => {
-          const Icon = link.icon;
-          return (
-            <li key={link.path}>
-              <NavLink
-                ref={index === 0 ? firstLinkRef : undefined}
-                to={link.path}
-                end={link.path === "/"}
-                onClick={onNavigate}
-                className={({ isActive }) =>
-                  `group flex items-center gap-3 rounded-md border px-3 py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent ${
-                    isActive
-                      ? "border-rule bg-white text-ink shadow-xs"
-                      : "border-transparent text-muted hover:bg-slate-100 hover:text-ink"
-                  }`
-                }
-              >
-                {({ isActive }) => (
-                  <>
-                    <Icon
-                      size={18}
-                      aria-hidden="true"
-                      className={`shrink-0 transition-colors ${
-                        isActive ? "text-accent" : "text-slate-400 group-hover:text-ink"
-                      }`}
-                    />
-                    {t(link.labelKey)}
-                  </>
-                )}
-              </NavLink>
-            </li>
-          );
-        })}
+        <SidebarNavLink
+          to={ROUTES.collection}
+          icon={LayoutGrid}
+          label={t("nav.collection")}
+          highlighted={isOnItemPage}
+          linkRef={firstLinkRef}
+          onNavigate={onNavigate}
+        />
+      </ul>
+
+      <p id={organizeId} className="mt-6 mb-1 px-3 text-xs font-medium text-muted">
+        {t("nav.organize")}
+      </p>
+      <ul aria-labelledby={organizeId} className="flex flex-col gap-0.5">
+        <SidebarNavLink
+          to={ROUTES.categories}
+          icon={Folder}
+          label={t("nav.categories")}
+          onNavigate={onNavigate}
+        />
+        <SidebarNavLink
+          to={ROUTES.attributes}
+          icon={ListChecks}
+          label={t("nav.attributes")}
+          onNavigate={onNavigate}
+        />
       </ul>
 
       <div className="mt-auto flex flex-col gap-1.5 px-2 pt-8">

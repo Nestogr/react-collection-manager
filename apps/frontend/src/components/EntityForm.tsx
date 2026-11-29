@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type FormEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { getApiErrorMessage } from "../services/apiClient";
+import { getApiErrorCode, getApiErrorMessage } from "../services/apiClient";
 import type { FormHandlers } from "../hooks/useEditableList";
 import { buttonStyles } from "./buttonStyles";
 import { Field } from "./Field";
@@ -19,9 +19,8 @@ interface EntityFormBaseProps {
   namePlaceholder: string;
   submitLabel: string;
   isSaving: boolean;
-  isNameTaken: (name: string) => boolean;
+  isNameTaken?: ((name: string) => boolean) | undefined;
   nameMaxLength?: number;
-  describeDuplicate?: (name: string) => string;
   validate?: () => boolean;
   onSubmit: (name: string) => Promise<void>;
   onCancel: () => void;
@@ -38,7 +37,6 @@ export function EntityForm({
   isSaving,
   isNameTaken,
   nameMaxLength = NAME_MAX_LENGTH,
-  describeDuplicate,
   validate,
   onSubmit,
   onCancel,
@@ -64,10 +62,8 @@ export function EntityForm({
       rejectName(t(`${copyKey}.nameRequired`));
       return;
     }
-    if (isNameTaken(trimmedName)) {
-      rejectName(
-        describeDuplicate?.(trimmedName) ?? t(`${copyKey}.nameTaken`, { name: trimmedName })
-      );
+    if (isNameTaken?.(trimmedName)) {
+      rejectName(t(`${copyKey}.nameTaken`, { name: trimmedName }));
       return;
     }
     if (validate && !validate()) {
@@ -78,7 +74,9 @@ export function EntityForm({
     try {
       await onSubmit(trimmedName);
     } catch (error) {
-      setSubmitError(getApiErrorMessage(error, t(`${copyKey}.saveError`)));
+      const message = getApiErrorMessage(error, t(`${copyKey}.saveError`));
+      if (getApiErrorCode(error)?.endsWith("_NAME_TAKEN")) rejectName(message);
+      else setSubmitError(message);
     }
   }
 

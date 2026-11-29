@@ -3,12 +3,11 @@ import { Link } from "react-router";
 import { Trans, useTranslation } from "react-i18next";
 import type { Category, CategoryAttributeWithAttribute, Item } from "shared";
 import { useAsync } from "../hooks/useAsync";
-import type { FormHandlers } from "../hooks/useEditableList";
-import { getCategoryAttributes } from "../services/category-attribute.service";
+import { getSortedCategoryAttributes } from "../services/category-attribute.service";
 import { getItemAttributeValueMap } from "../services/item-attribute-value.service";
 import type { ItemInput } from "../services/item.service";
 import { isUploadedImage } from "../utils/images";
-import { sortBy } from "../utils/listState";
+import { ROUTES } from "../utils/routes";
 import { AttributeFields } from "./AttributeFields";
 import { EntityForm } from "./EntityForm";
 import { Field } from "./Field";
@@ -16,16 +15,14 @@ import { ImageField, type ImageValue } from "./ImageField";
 import { RetryAlert } from "./RetryAlert";
 import { errorClass, fieldClass, labelClass, linkClass } from "./formStyles";
 
-export interface ItemFormValues {
-  input: ItemInput;
-  attributesChanged: boolean;
-}
-
-interface ItemFormProps extends FormHandlers<ItemFormValues, Item> {
-  item?: Item;
+interface ItemFormProps {
+  item?: Item | undefined;
   categories: Category[];
-  defaultCategoryId?: number;
+  defaultCategoryId?: number | undefined;
   submitLabel: string;
+  isSaving: boolean;
+  onSubmit: (input: ItemInput) => Promise<void>;
+  onCancel: () => void;
 }
 
 const ITEM_NAME_MAX_LENGTH = 150;
@@ -46,7 +43,6 @@ export function ItemForm({
   item,
   categories,
   defaultCategoryId,
-  isNameTaken,
   onSubmit,
   ...formProps
 }: ItemFormProps) {
@@ -68,7 +64,7 @@ export function ItemForm({
 
   const fieldsQuery = useAsync(
     String(categoryId),
-    async () => sortBy(await getCategoryAttributes(categoryId), (field) => field.attributeName),
+    () => getSortedCategoryAttributes(categoryId),
     t("items.fieldsLoadError")
   );
   const savedQuery = useAsync(
@@ -157,17 +153,12 @@ export function ItemForm({
           .map(([attributeId, value]) => ({ attributeId, value }));
 
     return onSubmit({
-      input: {
-        name,
-        categoryId,
-        description: description.trim() || null,
-        image: imagePath(image),
-        imageFile: image.kind === "file" ? image.file : null,
-        attributeValues: [...fieldValues.filter((entry) => entry.value !== ""), ...keptValues],
-      },
-      attributesChanged: fieldValues.some(
-        (entry) => entry.value !== (saved.get(entry.attributeId) ?? "")
-      ),
+      name,
+      categoryId,
+      description: description.trim() || null,
+      image: imagePath(image),
+      imageFile: image.kind === "file" ? image.file : null,
+      attributeValues: [...fieldValues.filter((entry) => entry.value !== ""), ...keptValues],
     });
   }
 
@@ -187,8 +178,6 @@ export function ItemForm({
       initialName={item?.name}
       namePlaceholder={t("items.namePlaceholder")}
       nameMaxLength={ITEM_NAME_MAX_LENGTH}
-      isNameTaken={(name) => isNameTaken(name, (entry) => entry.categoryId === categoryId)}
-      describeDuplicate={(name) => t("items.nameTaken", { name, category: categoryName })}
       validate={validate}
       onSubmit={handleSubmit}
     >
@@ -227,7 +216,7 @@ export function ItemForm({
             <Trans
               i18nKey="items.noDetails"
               values={{ category: categoryName }}
-              components={{ a: <Link to="/categories" className={linkClass} /> }}
+              components={{ a: <Link to={ROUTES.categories} className={linkClass} /> }}
             />
           </p>
         ) : (
