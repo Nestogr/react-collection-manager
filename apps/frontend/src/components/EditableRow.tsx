@@ -12,6 +12,8 @@ interface EditableRowProps<V> {
   deleteMessage: string;
   confirmLabel: string;
   renderForm: (handlers: FormHandlers<V>) => ReactNode;
+  extraAction?: ReactNode;
+  panel?: ReactNode;
   children: ReactNode;
 }
 
@@ -29,6 +31,8 @@ export function EditableRow<V>({
   deleteMessage,
   confirmLabel,
   renderForm,
+  extraAction,
+  panel,
   children,
 }: EditableRowProps<V>) {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -80,17 +84,22 @@ export function EditableRow<V>({
             <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
               <div className="min-w-0">{children}</div>
               {!isConfirmingDelete && (
-                <RowActions
-                  name={name}
-                  disabled={state.isBusy}
-                  editButtonRef={editButtonRef}
-                  deleteButtonRef={deleteButtonRef}
-                  onEdit={state.onEdit}
-                  onDelete={requestDelete}
-                />
+                <div className="flex shrink-0 flex-wrap gap-1">
+                  {extraAction}
+                  <RowActions
+                    name={name}
+                    disabled={state.isBusy}
+                    editButtonRef={editButtonRef}
+                    deleteButtonRef={deleteButtonRef}
+                    onEdit={state.onEdit}
+                    onDelete={requestDelete}
+                  />
+                </div>
               )}
             </div>
           )}
+
+          {!isEditing && panel}
 
           <DeleteConfirmation
             open={isConfirmingDelete}
