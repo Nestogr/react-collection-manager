@@ -26,7 +26,6 @@ const ENTITY_LABELS = {
   attribute: "Attribute",
   item: "Item",
   categoryAttribute: "Category-Attribute relation",
-  itemAttributeValue: "Item-Attribute relation",
 } as const;
 
 export function notFound(entity: keyof typeof ENTITY_LABELS): HttpError {

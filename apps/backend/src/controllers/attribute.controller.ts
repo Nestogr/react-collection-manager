@@ -113,12 +113,6 @@ export class AttributeController {
     return res.status(200).json(await getAttributes());
   }
 
-  static async show(req: Request, res: Response) {
-    const attribute = await getAttributeById(readId(req.params.id, "id"));
-    if (!attribute) throw notFound("attribute");
-    return res.status(200).json(attribute);
-  }
-
   static async create(req: Request, res: Response) {
     const input = readAttributeInput(req.body);
     const attribute = await orConflict(createAttribute(input), ...DUPLICATE_NAME);

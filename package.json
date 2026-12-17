@@ -1,8 +1,6 @@
 {
   "name": "react-collection-manager",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
   "private": true,
   "workspaces": [
     "apps/*",
@@ -21,8 +19,6 @@
     "type": "git",
     "url": "git+https://github.com/Nestogr/react-collection-manager.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/Nestogr/react-collection-manager/issues"
