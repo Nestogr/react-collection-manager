@@ -9,6 +9,7 @@
     "packages/*"
   ],
   "scripts": {
+    "start": "npm run start --workspace=apps/backend",
     "migrate": "npm run migrate --workspace=apps/backend",
     "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
     "build:shared": "npm run build --workspace=packages/shared",
