@@ -10,4 +10,5 @@ export interface CategoryAttribute {
 export interface CategoryAttributeWithAttribute extends CategoryAttribute {
   attributeName: string;
   attributeDataType: AttributeDataType;
+  attributeOptions: string[];
 }
