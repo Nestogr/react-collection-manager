@@ -1,10 +1,22 @@
 import { pool } from "../db.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
+import type { Attribute, AttributeDataType } from "shared";
 
-export interface Attribute {
-  id: number;
+export interface AttributeFields {
   name: string;
-  dataType: "text" | "number" | "date";
+  dataType: AttributeDataType;
+  options: string[];
+  featured: boolean;
+}
+
+export function parseOptions(raw: unknown): string[] {
+  if (typeof raw !== "string" || raw === "") return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((option) => typeof option === "string") : [];
+  } catch {
+    return [];
+  }
 }
 
 function mapAttribute(row: RowDataPacket): Attribute {
@@ -12,7 +24,13 @@ function mapAttribute(row: RowDataPacket): Attribute {
     id: row.id,
     name: row.name,
     dataType: row.data_type,
+    options: parseOptions(row.options),
+    featured: Boolean(row.featured),
   };
+}
+
+function storedOptions(fields: AttributeFields): string | null {
+  return fields.dataType === "list" ? JSON.stringify(fields.options) : null;
 }
 
 export async function getAttributes(): Promise<Attribute[]> {
@@ -25,25 +43,25 @@ export async function getAttributeById(id: number): Promise<Attribute | null> {
   return rows[0] ? mapAttribute(rows[0]) : null;
 }
 
-export async function createAttribute(
-  name: string,
-  dataType: "text" | "number" | "date"
-): Promise<Attribute> {
+export async function createAttribute(fields: AttributeFields): Promise<Attribute> {
   const [result] = await pool.query<ResultSetHeader>(
-    "INSERT INTO attributes (name, data_type) VALUES (?, ?)",
-    [name, dataType]
+    "INSERT INTO attributes (name, data_type, options, featured) VALUES (?, ?, ?, ?)",
+    [fields.name, fields.dataType, storedOptions(fields), fields.featured]
   );
-  return { id: result.insertId, name, dataType };
+  return {
+    id: result.insertId,
+    ...fields,
+    options: fields.dataType === "list" ? fields.options : [],
+  };
 }
 
 export async function updateAttribute(
   id: number,
-  name: string,
-  dataType: "text" | "number" | "date"
+  fields: AttributeFields
 ): Promise<ResultSetHeader> {
   const [result] = await pool.query<ResultSetHeader>(
-    "UPDATE attributes SET name = ?, data_type = ? WHERE id = ?",
-    [name, dataType, id]
+    "UPDATE attributes SET name = ?, data_type = ?, options = ?, featured = ? WHERE id = ?",
+    [fields.name, fields.dataType, storedOptions(fields), fields.featured, id]
   );
   return result;
 }

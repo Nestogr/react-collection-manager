@@ -1,16 +1,6 @@
 import { pool } from "../db.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-
-export interface ItemAttributeValue {
-  id: number;
-  itemId: number;
-  attributeId: number;
-  value: string;
-}
-
-export interface ItemAttributeValueWithAttribute extends ItemAttributeValue {
-  attributeName: string;
-}
+import type { ItemAttributeValue, ItemAttributeValueWithAttribute } from "shared";
 
 function mapItemAttributeValueWithAttribute(row: RowDataPacket): ItemAttributeValueWithAttribute {
   return {
@@ -78,4 +68,12 @@ export async function unassignAttribute(
     [itemId, attributeId]
   );
   return result;
+}
+
+export async function getValuesByAttribute(attributeId: number): Promise<string[]> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT value FROM item_attribute_values WHERE attribute_id = ? AND value <> ''",
+    [attributeId]
+  );
+  return rows.map((row) => row.value);
 }

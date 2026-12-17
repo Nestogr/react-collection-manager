@@ -1,4 +1,5 @@
-import mysql, { type Pool } from "mysql2/promise";
+import mysql, { type Pool, type PoolConnection } from "mysql2/promise";
+import { HttpError } from "./validation.js";
 import dotenv from "dotenv";
 
 dotenv.config();
@@ -13,3 +14,37 @@ export const pool: Pool = mysql.createPool({
   connectionLimit: 10,
   queueLimit: 0,
 });
+
+export async function withTransaction<T>(
+  work: (connection: PoolConnection) => Promise<T>
+): Promise<T> {
+  const connection = await pool.getConnection();
+  try {
+    await connection.beginTransaction();
+    const result = await work(connection);
+    await connection.commit();
+    return result;
+  } catch (error) {
+    await connection.rollback();
+    throw error;
+  } finally {
+    connection.release();
+  }
+}
+
+export function isDuplicateEntryError(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "ER_DUP_ENTRY";
+}
+
+export function isMissingReferenceError(error: unknown): boolean {
+  return (error as { code?: unknown } | null)?.code === "ER_NO_REFERENCED_ROW_2";
+}
+
+export async function orConflict<T>(write: Promise<T>, code: string, message: string): Promise<T> {
+  try {
+    return await write;
+  } catch (error) {
+    if (isDuplicateEntryError(error)) throw new HttpError(409, code, message);
+    throw error;
+  }
+}

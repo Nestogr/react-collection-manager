@@ -1,21 +1,7 @@
 import { pool } from "../db.js";
+import { parseOptions } from "./attribute.model.js";
 import type { ResultSetHeader, RowDataPacket } from "mysql2";
-
-export interface CategoryAttribute {
-  id: number;
-  categoryId: number;
-  attributeId: number;
-  required: boolean;
-}
-
-export interface CategoryAttributeWithAttribute {
-  id: number;
-  categoryId: number;
-  attributeId: number;
-  required: boolean;
-  attributeName: string;
-  attributeDataType: "text" | "number" | "date";
-}
+import type { CategoryAttribute, CategoryAttributeWithAttribute } from "shared";
 
 function mapCategoryAttributeWithAttribute(row: RowDataPacket): CategoryAttributeWithAttribute {
   return {
@@ -25,6 +11,7 @@ function mapCategoryAttributeWithAttribute(row: RowDataPacket): CategoryAttribut
     required: Boolean(row.required),
     attributeName: row.attribute_name,
     attributeDataType: row.attribute_data_type,
+    attributeOptions: parseOptions(row.attribute_options),
   };
 }
 
@@ -38,7 +25,8 @@ export async function getAttributesByCategory(
              category_attributes.attribute_id,
              category_attributes.required,
              attributes.name AS attribute_name,
-             attributes.data_type AS attribute_data_type
+             attributes.data_type AS attribute_data_type,
+             attributes.options AS attribute_options
          FROM category_attributes
                   JOIN attributes ON category_attributes.attribute_id = attributes.id
          WHERE category_attributes.category_id = ?`,
