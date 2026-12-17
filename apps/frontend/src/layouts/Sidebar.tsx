@@ -1,11 +1,22 @@
 import { useId, type KeyboardEvent, type Ref } from "react";
-import { Folder, LayoutGrid, Languages, ListChecks, type LucideIcon, X } from "lucide-react";
+import {
+  ArrowLeftRight,
+  ChartColumn,
+  Folder,
+  LayoutGrid,
+  Languages,
+  ListChecks,
+  type LucideIcon,
+  Palette,
+  X,
+} from "lucide-react";
 import { NavLink, useMatch } from "react-router";
 import { useTranslation } from "react-i18next";
 import { buttonStyles, focusRing } from "../components/buttonStyles";
 import { fieldClass, labelClass } from "../components/formStyles";
 import { LANGUAGE_NAMES, LANGUAGES } from "../i18n";
 import { ROUTES } from "../utils/routes";
+import { setTheme, THEMES, useTheme, type Theme } from "../utils/theme";
 import { Brand } from "./Brand";
 
 interface SidebarNavLinkProps {
@@ -70,6 +81,8 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
   const { t, i18n } = useTranslation();
   const languageId = useId();
   const organizeId = useId();
+  const themeId = useId();
+  const theme = useTheme();
   const isOnItemPage = useMatch(`${ROUTES.itemsRoot}/*`) !== null;
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -127,9 +140,37 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
           label={t("nav.attributes")}
           onNavigate={onNavigate}
         />
+        <SidebarNavLink
+          to={ROUTES.stats}
+          icon={ChartColumn}
+          label={t("nav.stats")}
+          onNavigate={onNavigate}
+        />
+        <SidebarNavLink
+          to={ROUTES.data}
+          icon={ArrowLeftRight}
+          label={t("nav.data")}
+          onNavigate={onNavigate}
+        />
       </ul>
 
       <div className="mt-auto flex flex-col gap-1.5 px-2 pt-8">
+        <label htmlFor={themeId} className={`${labelClass} flex items-center gap-1.5`}>
+          <Palette size={16} aria-hidden="true" />
+          {t("layout.theme")}
+        </label>
+        <select
+          id={themeId}
+          value={theme}
+          onChange={(event) => setTheme(event.target.value as Theme)}
+          className={`${fieldClass} mb-3 text-sm`}
+        >
+          {THEMES.map((option) => (
+            <option key={option} value={option}>
+              {t(`layout.themes.${option}`)}
+            </option>
+          ))}
+        </select>
         <label htmlFor={languageId} className={`${labelClass} flex items-center gap-1.5`}>
           <Languages size={16} aria-hidden="true" />
           {t("layout.language")}

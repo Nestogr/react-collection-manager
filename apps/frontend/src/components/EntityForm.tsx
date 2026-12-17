@@ -23,6 +23,7 @@ interface EntityFormBaseProps {
   nameMaxLength?: number;
   validate?: () => boolean;
   onSubmit: (name: string) => Promise<void>;
+  extraSubmit?: { label: string; onSubmit: (name: string) => Promise<void> } | undefined;
   onCancel: () => void;
   children: ReactNode;
 }
@@ -39,6 +40,7 @@ export function EntityForm({
   nameMaxLength = NAME_MAX_LENGTH,
   validate,
   onSubmit,
+  extraSubmit,
   onCancel,
   children,
 }: EntityFormBaseProps) {
@@ -54,8 +56,7 @@ export function EntityForm({
     nameRef.current?.focus();
   }
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function submitWith(submit: (name: string) => Promise<void>) {
     const trimmedName = name.trim();
 
     if (!trimmedName) {
@@ -72,12 +73,17 @@ export function EntityForm({
 
     setSubmitError(null);
     try {
-      await onSubmit(trimmedName);
+      await submit(trimmedName);
     } catch (error) {
       const message = getApiErrorMessage(error, t(`${copyKey}.saveError`));
       if (getApiErrorCode(error)?.endsWith("_NAME_TAKEN")) rejectName(message);
       else setSubmitError(message);
     }
+  }
+
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void submitWith(onSubmit);
   }
 
   function handleKeyDown(event: KeyboardEvent<HTMLFormElement>) {
@@ -122,6 +128,16 @@ export function EntityForm({
         <button type="submit" disabled={isSaving} className={buttonStyles.primary}>
           {isSaving ? t("common.saving") : submitLabel}
         </button>
+        {extraSubmit && (
+          <button
+            type="button"
+            disabled={isSaving}
+            onClick={() => void submitWith(extraSubmit.onSubmit)}
+            className={buttonStyles.secondary}
+          >
+            {extraSubmit.label}
+          </button>
+        )}
         <button
           type="button"
           disabled={isSaving}

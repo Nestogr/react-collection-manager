@@ -17,7 +17,10 @@
     "done": "Done",
     "added": "Added {{name}}.",
     "saved": "Saved {{name}}.",
-    "deleted": "Deleted {{name}}."
+    "deleted": "Deleted {{name}}.",
+    "yes": "Yes",
+    "no": "No",
+    "dismiss": "Dismiss"
   },
   "layout": {
     "appName": "Collection Manager",
@@ -25,13 +28,21 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "language": "Language",
-    "copyright": "© {{year}} {{appName}}"
+    "copyright": "© {{year}} {{appName}}",
+    "theme": "Theme",
+    "themes": {
+      "system": "System",
+      "light": "Light",
+      "dark": "Dark"
+    }
   },
   "nav": {
     "categories": "Categories",
     "attributes": "Attributes",
     "collection": "Collection",
-    "organize": "Organize"
+    "organize": "Organize",
+    "stats": "Overview",
+    "data": "Import & export"
   },
   "dataTypes": {
     "text": {
@@ -45,6 +56,18 @@
     "date": {
       "label": "Date",
       "example": "Days, like when you got it"
+    },
+    "list": {
+      "label": "List",
+      "example": "One choice from options you define, like a condition"
+    },
+    "boolean": {
+      "label": "Yes / No",
+      "example": "A switch, like whether you have the box"
+    },
+    "url": {
+      "label": "Link",
+      "example": "A web address, like a store page"
     }
   },
   "categories": {
@@ -67,7 +90,9 @@
     "deleteMessage": "Delete “{{name}}”? Every item in this category is deleted with it.",
     "confirmDelete": "Delete category",
     "attributes": "Attributes",
-    "attributesOf": "Attributes of {{name}}"
+    "attributesOf": "Attributes of {{name}}",
+    "itemCount_one": "{{count}} item",
+    "itemCount_other": "{{count}} items"
   },
   "categoryAttributes": {
     "title": "Attributes",
@@ -98,9 +123,17 @@
     "nameTaken": "Another attribute is already called \"{{name}}\". Choose a different name.",
     "namePlaceholder": "Release year",
     "typeLabel": "Type of value",
-    "typeChangeHint": "Values already saved on items stay as they are. Check them after changing the type.",
+    "typeChangeHint": "The type or options can't change while items have values that wouldn't fit. Fix those items first.",
     "deleteMessage": "Delete “{{name}}”? It's removed from every category, and the values saved on items are lost.",
-    "confirmDelete": "Delete attribute"
+    "confirmDelete": "Delete attribute",
+    "optionsLabel": "Options",
+    "optionsPlaceholder": "New\nGood\nWorn",
+    "optionsHint": "One option per line.",
+    "optionsRequired": "Add at least one option.",
+    "tooManyOptions": "Use {{max}} options or fewer.",
+    "featuredLabel": "Show on the collection cards and table",
+    "featuredHint": "Its value appears under each item's name, so you can compare items at a glance.",
+    "featuredBadge": "Shown on cards"
   },
   "items": {
     "new": "New item",
@@ -140,17 +173,27 @@
     "notFoundDescription": "It may have been deleted. Go back to your items to find what you were looking for.",
     "noValue": "No value",
     "requiredNoValue": "Required, no value yet",
-    "newDescription": "Choose its category first: it decides which details you can fill in."
+    "newDescription": "Choose its category first: it decides which details you can fill in.",
+    "chooseValue": "Choose…",
+    "addAnother": "Save and add another",
+    "duplicate": "Duplicate",
+    "duplicated": "Created {{name}}. Adjust what differs and save.",
+    "duplicateError": "The item wasn't duplicated. Try again."
   },
   "imageField": {
-    "label": "Image",
-    "previewAlt": "Preview of the item image",
-    "upload": "Upload image",
-    "uploadAnother": "Upload another image",
-    "remove": "Remove image",
-    "linkLabel": "Or paste a link to an image",
+    "label": "Images",
+    "previewAlt": "Image {{number}}",
+    "upload": "Upload images",
+    "remove": "Remove image {{number}}",
+    "linkLabel": "Or add a link to an image",
     "wrongType": "Choose a JPG, PNG, WebP or GIF image.",
-    "tooLarge": "Choose an image of {{maxMb}} MB or less."
+    "tooLarge": "Choose an image of {{maxMb}} MB or less.",
+    "cover": "Cover",
+    "moveEarlier": "Move image {{number}} earlier",
+    "moveLater": "Move image {{number}} later",
+    "dropHint": "You can also drop or paste images here. The first one is the cover.",
+    "addLink": "Add link",
+    "tooMany": "An item can have up to {{max}} images."
   },
   "apiErrors": {
     "NETWORK": "Can't reach the server. Check that the backend is running and try again.",
@@ -186,7 +229,19 @@
     "IMAGE_FIELD_INVALID": "Send a single image.",
     "UNKNOWN_CATEGORY": "That category no longer exists. Reload the page.",
     "UNKNOWN_ATTRIBUTE": "That attribute no longer exists. Reload the page.",
-    "ATTRIBUTE_NOT_IN_CATEGORY": "One of the details doesn't belong to this category. Reload the page."
+    "ATTRIBUTE_NOT_IN_CATEGORY": "One of the details doesn't belong to this category. Reload the page.",
+    "OPTIONS_NOT_LIST": "The options couldn't be read. Reload the page and try again.",
+    "OPTION_TOO_LONG": "An option can't be longer than {{max}} characters.",
+    "OPTION_REPEATED": "The option \"{{option}}\" is repeated.",
+    "TOO_MANY_OPTIONS": "Use {{max}} options or fewer.",
+    "OPTIONS_REQUIRED": "Add at least one option.",
+    "NOT_A_URL": "{{field}} must be a link starting with http:// or https://.",
+    "NOT_AN_OPTION": "{{field}} must be one of its options. Reload the page.",
+    "IMAGE_TOO_MANY": "An item can have up to {{max}} images.",
+    "IMAGES_NOT_LIST": "The images couldn't be read. Reload the page and try again.",
+    "IMAGE_REFERENCE_INVALID": "An image is out of date. Reload the page and try again.",
+    "ATTRIBUTE_VALUES_CONFLICT": "{{count}} saved values wouldn't fit the new type or options. Fix those items first, or keep the current ones.",
+    "IMAGE_LINK_TOO_LONG": "An image link can't be longer than {{max}} characters."
   },
   "collection": {
     "title": "Collection",
@@ -196,7 +251,7 @@
     "emptyTitle": "Your collection is empty",
     "emptyDescription": "Add the first thing you collect. It will show up here with its image and details.",
     "search": "Search",
-    "searchPlaceholder": "Search by name",
+    "searchPlaceholder": "Search names, descriptions and details",
     "results_one": "{{count}} item",
     "results_other": "{{count}} items",
     "needsAttention_one": "Only the item missing required details",
@@ -204,6 +259,129 @@
     "missingBadge": "Missing details",
     "noMatches": "No items match these filters.",
     "clearFilters": "Clear filters",
-    "back": "Back to the collection"
+    "back": "Back to the collection",
+    "sortBy": "Sort by",
+    "sortName": "Name",
+    "sortAdded": "Date added",
+    "sortCategory": "Category",
+    "sortAttributes": "Attributes",
+    "sortAscending": "Ascending. Switch to descending",
+    "sortDescending": "Descending. Switch to ascending",
+    "view": "View",
+    "viewGrid": "Grid view",
+    "viewTable": "Table view",
+    "showMore": "Show more ({{shown}} of {{total}})",
+    "itemNav": "Item navigation",
+    "previous": "Previous",
+    "next": "Next"
+  },
+  "favorites": {
+    "add": "Mark {{name}} as favorite",
+    "remove": "Remove {{name}} from favorites",
+    "column": "Favorite",
+    "only_one": "Only the favorite",
+    "only_other": "Only the {{count}} favorites",
+    "error": "The favorite wasn't saved. Try again."
+  },
+  "filters": {
+    "add": "Add filter by attribute",
+    "remove": "Remove filter {{name}}",
+    "rowLabel": "Filter {{number}}",
+    "attribute": "Attribute",
+    "operatorLabel": "Comparison",
+    "value": "Value",
+    "anyValue": "Any",
+    "operator": {
+      "contains": "contains",
+      "eq": "is",
+      "gt": "greater than",
+      "lt": "less than"
+    },
+    "dateOperator": {
+      "gt": "after",
+      "lt": "before"
+    }
+  },
+  "bulk": {
+    "title": "Actions for selected items",
+    "select": "Select",
+    "done": "Done",
+    "selectItem": "Select {{name}}",
+    "selected_one": "{{count}} item selected",
+    "selected_other": "{{count}} items selected",
+    "selectAll_one": "Select the item shown",
+    "selectAll_other": "Select all {{count}} shown",
+    "clear": "Clear selection",
+    "moveTo": "Move to category",
+    "chooseCategory": "Choose a category",
+    "move": "Move",
+    "moveError": "The items weren't moved. Try again.",
+    "moved_one": "Moved {{count}} item.",
+    "moved_other": "Moved {{count}} items.",
+    "moveFailed_one": "{{count}} item couldn't be moved. It may be missing required details or have a name taken in the new category.",
+    "moveFailed_other": "{{count}} items couldn't be moved. They may be missing required details or have names taken in the new category.",
+    "delete": "Delete selected",
+    "deleteMessage_one": "Delete {{count}} item? This can't be undone.",
+    "deleteMessage_other": "Delete {{count}} items? This can't be undone.",
+    "confirmDelete_one": "Delete {{count}} item",
+    "confirmDelete_other": "Delete {{count}} items",
+    "deleted_one": "Deleted {{count}} item.",
+    "deleted_other": "Deleted {{count}} items.",
+    "deleteFailed_one": "{{count}} item wasn't deleted.",
+    "deleteFailed_other": "{{count}} items weren't deleted."
+  },
+  "unsaved": {
+    "title": "Leave without saving?",
+    "description": "You have changes that haven't been saved. If you leave now, you'll lose them.",
+    "stay": "Keep editing",
+    "leave": "Leave without saving"
+  },
+  "gallery": {
+    "show": "Show image {{number}} of {{name}}"
+  },
+  "stats": {
+    "title": "Overview",
+    "description": "How your collection is shaping up.",
+    "loading": "Loading your overview…",
+    "loadError": "The overview couldn't be loaded.",
+    "items": "Items",
+    "categories": "Categories",
+    "attributes": "Attributes",
+    "favorites": "Favorites",
+    "needsAttention": "Missing details",
+    "byCategory": "Items per category",
+    "noCategories": "Create a category to see it here."
+  },
+  "data": {
+    "title": "Import & export",
+    "description": "Back up your collection or bring one in from a file.",
+    "exportTitle": "Export",
+    "exportDescription": "JSON keeps categories, attributes and items so you can import them again. CSV is a flat table for spreadsheets. Uploaded images are exported as links to this server, not as files.",
+    "exportJson": "Export JSON",
+    "exportCsv": "Export CSV",
+    "importTitle": "Import",
+    "importDescription": "Choose a JSON or CSV file exported from here. Missing categories and attributes are created, and items that already exist are skipped. From a CSV, the first five columns are name, category, description, favorite and images, and every column after them is an attribute (new ones are created as text). Only images with links are imported.",
+    "importChoose": "Choose a JSON or CSV file",
+    "working": "Working…",
+    "invalidFile": "That file isn't a valid collection export.",
+    "error": "That didn't work. Try again.",
+    "summaryTitle": "Import finished",
+    "summaryItems_one": "{{count}} item added",
+    "summaryItems_other": "{{count}} items added",
+    "summaryCategories_one": "{{count}} category created",
+    "summaryCategories_other": "{{count}} categories created",
+    "summaryAttributes_one": "{{count}} attribute created",
+    "summaryAttributes_other": "{{count}} attributes created",
+    "summarySkipped_one": "{{count}} item skipped because it already exists",
+    "summarySkipped_other": "{{count}} items skipped because they already exist",
+    "summaryFailed_one": "{{count}} entry couldn't be imported",
+    "summaryFailed_other": "{{count}} entries couldn't be imported",
+    "csv": {
+      "name": "Name",
+      "category": "Category",
+      "description": "Description",
+      "favorite": "Favorite",
+      "images": "Images"
+    }
   }
 }

@@ -2,8 +2,11 @@ import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { Link, useNavigate, useParams } from "react-router";
 import { Trans, useTranslation } from "react-i18next";
-import { ChevronLeft, Folder, Pencil, Trash2 } from "lucide-react";
+import { ChevronLeft, ChevronRight, Copy, Folder, Pencil, Trash2 } from "lucide-react";
 import type { Category, CategoryAttributeWithAttribute, Item } from "shared";
+import { FavoriteButton } from "../components/FavoriteButton";
+import { ItemGallery } from "../components/ItemGallery";
+import { useToast } from "../context/toastContext";
 import { buttonStyles } from "../components/buttonStyles";
 import { DeleteConfirmation } from "../components/DeleteConfirmation";
 import { ItemNotFound } from "../components/ItemNotFound";
@@ -16,10 +19,11 @@ import { getApiErrorMessage, orNullIfNotFound } from "../services/apiClient";
 import { getSortedCategoryAttributes } from "../services/category-attribute.service";
 import { getCategoryById } from "../services/category.service";
 import { getItemAttributeValueMap } from "../services/item-attribute-value.service";
-import { deleteItem, getItemById } from "../services/item.service";
+import { deleteItem, duplicateItem, getItemById, setItemFavorite } from "../services/item.service";
 import { formatAttributeValue } from "../utils/attributeValues";
-import { resolveImageUrl } from "../utils/images";
-import { itemEditPath, parseId, ROUTES } from "../utils/routes";
+import { isHttpLink } from "../utils/images";
+import { collectionBackPath, collectionNeighbours } from "../utils/collectionSession";
+import { itemEditPath, itemPath, parseId, ROUTES } from "../utils/routes";
 
 interface ItemPageData {
   item: Item;
@@ -60,6 +64,10 @@ export function ItemDetailPage() {
 function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPageData }) {
   const { t, i18n } = useTranslation();
   const navigate = useNavigate();
+  const notify = useToast();
+  const [favorite, setFavorite] = useState(item.favorite);
+  const [isDuplicating, setIsDuplicating] = useState(false);
+  const [actionError, setActionError] = useState<string | null>(null);
   const [isConfirmingDelete, setIsConfirmingDelete] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
@@ -83,7 +91,8 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
     setIsDeleting(true);
     try {
       await deleteItem(item.id);
-      void navigate(ROUTES.collection);
+      notify(t("common.deleted", { name: item.name }));
+      void navigate(collectionBackPath());
     } catch (error) {
       setDeleteError(getApiErrorMessage(error, t("items.deleteError")));
     } finally {
@@ -91,21 +100,62 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
     }
   }
 
+  async function toggleFavorite() {
+    const next = !favorite;
+    setFavorite(next);
+    setActionError(null);
+    try {
+      await setItemFavorite(item.id, next);
+    } catch (error) {
+      setFavorite(!next);
+      setActionError(getApiErrorMessage(error, t("favorites.error")));
+    }
+  }
+
+  async function duplicate() {
+    setIsDuplicating(true);
+    setActionError(null);
+    try {
+      const copy = await duplicateItem(item.id);
+      notify(t("items.duplicated", { name: copy.name }));
+      void navigate(itemEditPath(copy.id));
+    } catch (error) {
+      setActionError(getApiErrorMessage(error, t("items.duplicateError")));
+    } finally {
+      setIsDuplicating(false);
+    }
+  }
+
+  const { previous, next } = collectionNeighbours(item.id);
+
   return (
     <article className="flex flex-col gap-8">
-      <Link to={ROUTES.collection} className={`${buttonStyles.ghost} -ml-2.5 self-start`}>
-        <ChevronLeft size={16} aria-hidden="true" />
-        {t("collection.back")}
-      </Link>
+      <nav
+        aria-label={t("collection.itemNav")}
+        className="flex flex-wrap items-center justify-between gap-2"
+      >
+        <Link to={collectionBackPath()} className={`${buttonStyles.ghost} -ml-2.5`}>
+          <ChevronLeft size={16} aria-hidden="true" />
+          {t("collection.back")}
+        </Link>
+        <div className="flex gap-1">
+          {previous !== null ? (
+            <Link to={itemPath(previous)} className={buttonStyles.ghost}>
+              <ChevronLeft size={16} aria-hidden="true" />
+              {t("collection.previous")}
+            </Link>
+          ) : null}
+          {next !== null ? (
+            <Link to={itemPath(next)} className={buttonStyles.ghost}>
+              {t("collection.next")}
+              <ChevronRight size={16} aria-hidden="true" />
+            </Link>
+          ) : null}
+        </div>
+      </nav>
 
       <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
-        {item.image && (
-          <img
-            src={resolveImageUrl(item.image)}
-            alt=""
-            className="aspect-square w-full shrink-0 rounded-lg border border-rule bg-slate-50 object-cover sm:w-56"
-          />
-        )}
+        <ItemGallery images={item.images} name={item.name} />
         <div className="flex min-w-0 flex-1 flex-col gap-4">
           <header className="flex flex-wrap items-start justify-between gap-4">
             <div className="min-w-0">
@@ -118,11 +168,25 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
               </p>
             </div>
             {!isConfirmingDelete && (
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
+                <FavoriteButton
+                  name={item.name}
+                  favorite={favorite}
+                  onToggle={() => void toggleFavorite()}
+                />
                 <Link to={itemEditPath(item.id)} className={buttonStyles.secondary}>
                   <Pencil size={16} aria-hidden="true" />
                   {t("common.edit")}
                 </Link>
+                <button
+                  type="button"
+                  disabled={isDuplicating}
+                  onClick={() => void duplicate()}
+                  className={buttonStyles.secondary}
+                >
+                  <Copy size={16} aria-hidden="true" />
+                  {t("items.duplicate")}
+                </button>
                 <button
                   ref={deleteButtonRef}
                   type="button"
@@ -136,6 +200,12 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
               </div>
             )}
           </header>
+
+          {actionError && (
+            <p role="alert" className="text-sm text-danger">
+              {actionError}
+            </p>
+          )}
 
           <DeleteConfirmation
             open={isConfirmingDelete}
@@ -183,7 +253,18 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
                   <dt className="text-sm font-medium text-muted">{field.attributeName}</dt>
                   <dd className="break-words text-ink">
                     {value !== undefined ? (
-                      formatAttributeValue(value, field.attributeDataType, i18n.language)
+                      field.attributeDataType === "url" && isHttpLink(value) ? (
+                        <a
+                          href={value}
+                          target="_blank"
+                          rel="noreferrer noopener"
+                          className={linkClass}
+                        >
+                          {value}
+                        </a>
+                      ) : (
+                        formatAttributeValue(value, field.attributeDataType, i18n.language)
+                      )
                     ) : field.required ? (
                       <span className="text-warning">{t("items.requiredNoValue")}</span>
                     ) : (

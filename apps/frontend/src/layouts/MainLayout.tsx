@@ -66,7 +66,7 @@ export function MainLayout() {
         <div
           aria-hidden="true"
           onClick={closeMenu}
-          className="fixed inset-0 z-30 bg-ink/40 motion-safe:animate-fade-in"
+          className="fixed inset-0 z-30 bg-black/40 motion-safe:animate-fade-in"
         />
       )}
 

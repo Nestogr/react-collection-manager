@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from "react";
 import { flushSync } from "react-dom";
+import { Link } from "react-router";
 import { ListChecks } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Category } from "shared";
@@ -9,13 +10,15 @@ import { CategoryAttributesPanel } from "./CategoryAttributesPanel";
 import { CategoryForm, type CategoryFormValues } from "./CategoryForm";
 import { Collapse } from "./Collapse";
 import { EditableRow } from "./EditableRow";
+import { linkClass } from "./formStyles";
 
 interface CategoryRowProps {
   category: Category;
   state: RowState<CategoryFormValues>;
+  itemCount: number | null;
 }
 
-export function CategoryRow({ category, state }: CategoryRowProps) {
+export function CategoryRow({ category, state, itemCount }: CategoryRowProps) {
   const { t } = useTranslation();
   const [isManagingAttributes, setIsManagingAttributes] = useState(false);
   const [hasOpenedAttributes, setHasOpenedAttributes] = useState(false);
@@ -84,6 +87,13 @@ export function CategoryRow({ category, state }: CategoryRowProps) {
         </p>
       ) : (
         <p className="mt-0.5 text-sm text-slate-400">{t("categories.noDescription")}</p>
+      )}
+      {itemCount !== null && (
+        <p className="mt-1 text-sm">
+          <Link to={`/?category=${category.id}`} className={linkClass}>
+            {t("categories.itemCount", { count: itemCount })}
+          </Link>
+        </p>
       )}
     </EditableRow>
   );

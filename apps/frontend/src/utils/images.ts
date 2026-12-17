@@ -11,3 +11,12 @@ export function isUploadedImage(image: string): boolean {
 export function resolveImageUrl(image: string): string {
   return isUploadedImage(image) ? `${API_ORIGIN}${image}` : image;
 }
+
+export function isHttpLink(text: string): boolean {
+  try {
+    const url = new URL(text);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}

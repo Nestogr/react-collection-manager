@@ -1,4 +1,12 @@
-import { CalendarDays, Hash, Type, type LucideIcon } from "lucide-react";
+import {
+  CalendarDays,
+  Hash,
+  Link as LinkIcon,
+  List,
+  ToggleLeft,
+  Type,
+  type LucideIcon,
+} from "lucide-react";
 import type { Attribute } from "shared";
 
 export type DataType = Attribute["dataType"];
@@ -23,6 +31,9 @@ const DATA_TYPE_OPTIONS: Record<DataType, DataTypeOption> = {
   text: option("text", Type),
   number: option("number", Hash),
   date: option("date", CalendarDays),
+  list: option("list", List),
+  boolean: option("boolean", ToggleLeft),
+  url: option("url", LinkIcon),
 };
 
 export const DATA_TYPES = Object.values(DATA_TYPE_OPTIONS);

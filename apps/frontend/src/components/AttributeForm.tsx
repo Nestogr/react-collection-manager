@@ -1,12 +1,28 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { MAX_ATTRIBUTE_OPTIONS } from "shared";
 import { DATA_TYPES, type DataType } from "../utils/dataTypes";
 import { EntityForm, type EntityFormProps } from "./EntityForm";
-import { labelClass } from "./formStyles";
+import { Field } from "./Field";
+import { fieldClass, labelClass } from "./formStyles";
 
 export interface AttributeFormValues {
   name: string;
   dataType: DataType;
+  options: string[];
+  featured: boolean;
+}
+
+function parseOptions(text: string): string[] {
+  const seen = new Set<string>();
+  const options: string[] = [];
+  for (const line of text.split(/\r?\n/)) {
+    const option = line.trim();
+    if (option === "" || seen.has(option.toLocaleLowerCase())) continue;
+    seen.add(option.toLocaleLowerCase());
+    options.push(option);
+  }
+  return options;
 }
 
 export function AttributeForm({
@@ -16,10 +32,30 @@ export function AttributeForm({
 }: EntityFormProps<AttributeFormValues>) {
   const { t } = useTranslation();
   const [dataType, setDataType] = useState<DataType>(initialValues?.dataType ?? "text");
+  const [optionsText, setOptionsText] = useState((initialValues?.options ?? []).join("\n"));
+  const [optionsError, setOptionsError] = useState<string | null>(null);
+  const [featured, setFeatured] = useState(initialValues?.featured ?? false);
   const typeHintId = useId();
   const typeGroupName = useId();
+  const optionsId = useId();
 
   const isChangingType = initialValues !== undefined && dataType !== initialValues.dataType;
+
+  function validate() {
+    if (dataType === "list") {
+      const options = parseOptions(optionsText);
+      if (options.length === 0) {
+        setOptionsError(t("attributes.optionsRequired"));
+        return false;
+      }
+      if (options.length > MAX_ATTRIBUTE_OPTIONS) {
+        setOptionsError(t("attributes.tooManyOptions", { max: MAX_ATTRIBUTE_OPTIONS }));
+        return false;
+      }
+    }
+    setOptionsError(null);
+    return true;
+  }
 
   return (
     <EntityForm
@@ -27,7 +63,15 @@ export function AttributeForm({
       copyKey="attributes"
       initialName={initialValues?.name}
       namePlaceholder={t("attributes.namePlaceholder")}
-      onSubmit={(name) => onSubmit({ name, dataType })}
+      validate={validate}
+      onSubmit={(name) =>
+        onSubmit({
+          name,
+          dataType,
+          options: dataType === "list" ? parseOptions(optionsText) : [],
+          featured,
+        })
+      }
     >
       <fieldset aria-describedby={isChangingType ? typeHintId : undefined}>
         <legend className={`${labelClass} mb-1.5`}>{t("attributes.typeLabel")}</legend>
@@ -71,6 +115,38 @@ export function AttributeForm({
           </p>
         )}
       </fieldset>
+
+      {dataType === "list" && (
+        <Field id={optionsId} label={t("attributes.optionsLabel")} error={optionsError}>
+          <textarea
+            id={optionsId}
+            rows={4}
+            value={optionsText}
+            placeholder={t("attributes.optionsPlaceholder")}
+            onChange={(event) => {
+              setOptionsText(event.target.value);
+              setOptionsError(null);
+            }}
+            aria-invalid={optionsError ? true : undefined}
+            aria-describedby={optionsError ? `${optionsId}-error` : undefined}
+            className={`${fieldClass} resize-y`}
+          />
+          <p className="text-sm text-muted">{t("attributes.optionsHint")}</p>
+        </Field>
+      )}
+
+      <label className="flex cursor-pointer items-start gap-2 text-sm text-ink">
+        <input
+          type="checkbox"
+          checked={featured}
+          onChange={(event) => setFeatured(event.target.checked)}
+          className="mt-0.5 size-4 accent-accent"
+        />
+        <span>
+          {t("attributes.featuredLabel")}
+          <span className="block text-muted">{t("attributes.featuredHint")}</span>
+        </span>
+      </label>
     </EntityForm>
   );
 }

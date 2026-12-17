@@ -6,12 +6,12 @@ import { useAsync } from "../hooks/useAsync";
 import { getSortedCategoryAttributes } from "../services/category-attribute.service";
 import { getItemAttributeValueMap } from "../services/item-attribute-value.service";
 import type { ItemInput } from "../services/item.service";
-import { isUploadedImage } from "../utils/images";
 import { ROUTES } from "../utils/routes";
-import { AttributeFields } from "./AttributeFields";
+import { AttributeFields, type FieldElement } from "./AttributeFields";
 import { EntityForm } from "./EntityForm";
 import { Field } from "./Field";
-import { ImageField, type ImageValue } from "./ImageField";
+import { remoteImage, type ImageEntry } from "../utils/imageEntries";
+import { ImagesField } from "./ImagesField";
 import { RetryAlert } from "./RetryAlert";
 import { errorClass, fieldClass, labelClass, linkClass } from "./formStyles";
 
@@ -22,28 +22,23 @@ interface ItemFormProps {
   submitLabel: string;
   isSaving: boolean;
   onSubmit: (input: ItemInput) => Promise<void>;
+  onSubmitAndAdd?: ((input: ItemInput) => Promise<void>) | undefined;
+  submitAndAddLabel?: string | undefined;
+  onDirty: () => void;
   onCancel: () => void;
 }
 
 const ITEM_NAME_MAX_LENGTH = 150;
 const NO_SAVED_VALUES = new Map<number, string>();
 
-function initialImage(image: string | null | undefined): ImageValue {
-  if (!image) return { kind: "link", url: "" };
-  return isUploadedImage(image) ? { kind: "upload", path: image } : { kind: "link", url: image };
-}
-
-function imagePath(value: ImageValue): string | null {
-  if (value.kind === "upload") return value.path;
-  if (value.kind === "link") return value.url.trim() || null;
-  return null;
-}
-
 export function ItemForm({
   item,
   categories,
   defaultCategoryId,
   onSubmit,
+  onSubmitAndAdd,
+  submitAndAddLabel,
+  onDirty,
   ...formProps
 }: ItemFormProps) {
   const { t } = useTranslation();
@@ -51,13 +46,13 @@ export function ItemForm({
     item?.categoryId ?? defaultCategoryId ?? categories[0]!.id
   );
   const [description, setDescription] = useState(item?.description ?? "");
-  const [image, setImage] = useState<ImageValue>(() => initialImage(item?.image));
+  const [images, setImages] = useState<ImageEntry[]>(() =>
+    (item?.images ?? []).map((path) => remoteImage(path))
+  );
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [fieldErrors, setFieldErrors] = useState<Record<number, string>>({});
   const [triedBeforeReady, setTriedBeforeReady] = useState(false);
-  const [imageLinkInvalid, setImageLinkInvalid] = useState(false);
-  const imageLinkRef = useRef<HTMLInputElement>(null);
-  const inputRefs = useRef(new Map<number, HTMLInputElement>());
+  const inputRefs = useRef(new Map<number, FieldElement>());
   const categoryFieldId = useId();
   const descriptionId = useId();
   const fieldIdPrefix = useId();
@@ -109,13 +104,6 @@ export function ItemForm({
       : {};
 
   function validate() {
-    if (imageLinkRef.current?.validity.typeMismatch) {
-      setImageLinkInvalid(true);
-      imageLinkRef.current.focus();
-      return false;
-    }
-    setImageLinkInvalid(false);
-
     if (!fields || !isReady) {
       setTriedBeforeReady(true);
       return false;
@@ -123,7 +111,7 @@ export function ItemForm({
 
     const errors: Record<number, string> = {};
     for (const field of fields) {
-      if (inputRefs.current.get(field.attributeId)?.validity.badInput) {
+      if (isInvalidInput(inputRefs.current.get(field.attributeId))) {
         errors[field.attributeId] = t(`items.invalidValue.${field.attributeDataType}`, {
           name: field.attributeName,
         });
@@ -138,7 +126,7 @@ export function ItemForm({
     return firstInvalid === undefined;
   }
 
-  function handleSubmit(name: string) {
+  function buildInput(name: string): ItemInput {
     const fieldList = fields ?? [];
     const saved = savedValues ?? NO_SAVED_VALUES;
     const fieldValues = fieldList.map((field) => ({
@@ -152,14 +140,17 @@ export function ItemForm({
           .filter(([attributeId]) => !fieldIds.has(attributeId))
           .map(([attributeId, value]) => ({ attributeId, value }));
 
-    return onSubmit({
+    return {
       name,
       categoryId,
       description: description.trim() || null,
-      image: imagePath(image),
-      imageFile: image.kind === "file" ? image.file : null,
+      images: images.map((entry) => (entry.kind === "file" ? entry.file : entry.path)),
       attributeValues: [...fieldValues.filter((entry) => entry.value !== ""), ...keptValues],
-    });
+    };
+  }
+
+  function isInvalidInput(element: FieldElement | undefined) {
+    return element !== undefined && (element.validity.badInput || element.validity.typeMismatch);
   }
 
   function changeAttribute(attributeId: number, value: string) {
@@ -172,90 +163,95 @@ export function ItemForm({
   }
 
   return (
-    <EntityForm
-      {...formProps}
-      copyKey="items"
-      initialName={item?.name}
-      namePlaceholder={t("items.namePlaceholder")}
-      nameMaxLength={ITEM_NAME_MAX_LENGTH}
-      validate={validate}
-      onSubmit={handleSubmit}
-    >
-      <Field id={categoryFieldId} label={t("items.category")}>
-        <select
-          id={categoryFieldId}
-          value={categoryId}
-          onChange={(event) => {
-            setCategoryId(Number(event.target.value));
-            setFieldErrors({});
-          }}
-          className={fieldClass}
-        >
-          {categories.map((entry) => (
-            <option key={entry.id} value={entry.id}>
-              {entry.name}
-            </option>
-          ))}
-        </select>
-        {categoryChanged && savedValues !== null && savedValues.size > 0 && (
-          <p className="text-sm text-muted">
-            {t("items.categoryChangeHint", { category: categoryName })}
-          </p>
-        )}
-      </Field>
+    <div onChange={onDirty}>
+      <EntityForm
+        {...formProps}
+        copyKey="items"
+        initialName={item?.name}
+        namePlaceholder={t("items.namePlaceholder")}
+        nameMaxLength={ITEM_NAME_MAX_LENGTH}
+        validate={validate}
+        onSubmit={(name) => onSubmit(buildInput(name))}
+        extraSubmit={
+          onSubmitAndAdd && submitAndAddLabel
+            ? { label: submitAndAddLabel, onSubmit: (name) => onSubmitAndAdd(buildInput(name)) }
+            : undefined
+        }
+      >
+        <Field id={categoryFieldId} label={t("items.category")}>
+          <select
+            id={categoryFieldId}
+            value={categoryId}
+            onChange={(event) => {
+              setCategoryId(Number(event.target.value));
+              setFieldErrors({});
+            }}
+            className={fieldClass}
+          >
+            {categories.map((entry) => (
+              <option key={entry.id} value={entry.id}>
+                {entry.name}
+              </option>
+            ))}
+          </select>
+          {categoryChanged && savedValues !== null && savedValues.size > 0 && (
+            <p className="text-sm text-muted">
+              {t("items.categoryChangeHint", { category: categoryName })}
+            </p>
+          )}
+        </Field>
 
-      <fieldset className="flex flex-col gap-3">
-        <legend className={`${labelClass} mb-1.5`}>{t("items.details")}</legend>
+        <fieldset className="flex flex-col gap-3">
+          <legend className={`${labelClass} mb-1.5`}>{t("items.details")}</legend>
 
-        {loadError ? (
-          <RetryAlert message={loadError.message} onRetry={loadError.retry} compact />
-        ) : fields === null || savedValues === null ? (
-          <p className="text-sm text-muted">{t("items.detailsLoading")}</p>
-        ) : fields.length === 0 ? (
-          <p className="text-sm text-muted">
-            <Trans
-              i18nKey="items.noDetails"
-              values={{ category: categoryName }}
-              components={{ a: <Link to={ROUTES.categories} className={linkClass} /> }}
+          {loadError ? (
+            <RetryAlert message={loadError.message} onRetry={loadError.retry} compact />
+          ) : fields === null || savedValues === null ? (
+            <p className="text-sm text-muted">{t("items.detailsLoading")}</p>
+          ) : fields.length === 0 ? (
+            <p className="text-sm text-muted">
+              <Trans
+                i18nKey="items.noDetails"
+                values={{ category: categoryName }}
+                components={{ a: <Link to={ROUTES.categories} className={linkClass} /> }}
+              />
+            </p>
+          ) : (
+            <AttributeFields
+              idPrefix={fieldIdPrefix}
+              fields={fields}
+              errors={{ ...missingErrors, ...fieldErrors }}
+              inputRefs={inputRefs}
+              valueOf={valueOf}
+              onChange={changeAttribute}
             />
-          </p>
-        ) : (
-          <AttributeFields
-            idPrefix={fieldIdPrefix}
-            fields={fields}
-            errors={{ ...missingErrors, ...fieldErrors }}
-            inputRefs={inputRefs}
-            valueOf={valueOf}
-            onChange={changeAttribute}
+          )}
+
+          {triedBeforeReady && !isReady && (
+            <p role="alert" className={errorClass}>
+              {loadError ? t("items.detailsFailedBeforeSave") : t("items.detailsStillLoading")}
+            </p>
+          )}
+        </fieldset>
+
+        <Field id={descriptionId} label={t("common.description")} optional>
+          <textarea
+            id={descriptionId}
+            rows={2}
+            value={description}
+            onChange={(event) => setDescription(event.target.value)}
+            className={`${fieldClass} resize-y`}
           />
-        )}
+        </Field>
 
-        {triedBeforeReady && !isReady && (
-          <p role="alert" className={errorClass}>
-            {loadError ? t("items.detailsFailedBeforeSave") : t("items.detailsStillLoading")}
-          </p>
-        )}
-      </fieldset>
-
-      <Field id={descriptionId} label={t("common.description")} optional>
-        <textarea
-          id={descriptionId}
-          rows={2}
-          value={description}
-          onChange={(event) => setDescription(event.target.value)}
-          className={`${fieldClass} resize-y`}
+        <ImagesField
+          value={images}
+          onChange={(next) => {
+            setImages(next);
+            onDirty();
+          }}
         />
-      </Field>
-
-      <ImageField
-        value={image}
-        linkError={imageLinkInvalid ? t("items.imageLinkInvalid") : null}
-        linkInputRef={imageLinkRef}
-        onChange={(next) => {
-          setImage(next);
-          setImageLinkInvalid(false);
-        }}
-      />
-    </EntityForm>
+      </EntityForm>
+    </div>
   );
 }

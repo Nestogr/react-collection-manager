@@ -1,4 +1,6 @@
 import { useTranslation } from "react-i18next";
+import { useAsync } from "../hooks/useAsync";
+import { getItems } from "../services/item.service";
 import type { Category } from "shared";
 import {
   createCategory,
@@ -22,6 +24,19 @@ const REQUESTS: ListRequests<Category, CategoryFormValues> = {
 
 export function CategoriesPage() {
   const { t } = useTranslation();
+  const counts = useAsync(
+    "category-counts",
+    async () => {
+      const items = await getItems();
+      const byCategory = new Map<number, number>();
+      for (const item of items) {
+        byCategory.set(item.categoryId, (byCategory.get(item.categoryId) ?? 0) + 1);
+      }
+      return byCategory;
+    },
+    t("categories.loadError")
+  );
+  const itemCounts = counts.state.status === "ready" ? counts.state.data : null;
   return (
     <EditableListPage
       options={{
@@ -41,7 +56,13 @@ export function CategoriesPage() {
       renderCreateForm={(handlers) => (
         <CategoryForm {...handlers} submitLabel={t("categories.add")} />
       )}
-      renderRow={(category, state) => <CategoryRow category={category} state={state} />}
+      renderRow={(category, state) => (
+        <CategoryRow
+          category={category}
+          state={state}
+          itemCount={itemCounts ? (itemCounts.get(category.id) ?? 0) : null}
+        />
+      )}
     />
   );
 }

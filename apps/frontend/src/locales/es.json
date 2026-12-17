@@ -17,7 +17,10 @@
     "done": "Hecho",
     "added": "Se ha añadido {{name}}.",
     "saved": "Se ha guardado {{name}}.",
-    "deleted": "Se ha eliminado {{name}}."
+    "deleted": "Se ha eliminado {{name}}.",
+    "yes": "Sí",
+    "no": "No",
+    "dismiss": "Cerrar"
   },
   "layout": {
     "appName": "Collection Manager",
@@ -25,13 +28,21 @@
     "openMenu": "Abrir menú",
     "closeMenu": "Cerrar menú",
     "language": "Idioma",
-    "copyright": "© {{year}} {{appName}}"
+    "copyright": "© {{year}} {{appName}}",
+    "theme": "Tema",
+    "themes": {
+      "system": "Sistema",
+      "light": "Claro",
+      "dark": "Oscuro"
+    }
   },
   "nav": {
     "categories": "Categorías",
     "attributes": "Atributos",
     "collection": "Colección",
-    "organize": "Organizar"
+    "organize": "Organizar",
+    "stats": "Resumen",
+    "data": "Importar y exportar"
   },
   "dataTypes": {
     "text": {
@@ -45,6 +56,18 @@
     "date": {
       "label": "Fecha",
       "example": "Días, como cuándo lo conseguiste"
+    },
+    "list": {
+      "label": "Lista",
+      "example": "Una opción entre las que definas, como el estado"
+    },
+    "boolean": {
+      "label": "Sí / No",
+      "example": "Un interruptor, como si tienes la caja"
+    },
+    "url": {
+      "label": "Enlace",
+      "example": "Una dirección web, como la página de la tienda"
     }
   },
   "categories": {
@@ -67,7 +90,9 @@
     "deleteMessage": "¿Eliminar «{{name}}»? Todos los artículos de esta categoría se eliminan con ella.",
     "confirmDelete": "Eliminar categoría",
     "attributes": "Atributos",
-    "attributesOf": "Atributos de {{name}}"
+    "attributesOf": "Atributos de {{name}}",
+    "itemCount_one": "{{count}} artículo",
+    "itemCount_other": "{{count}} artículos"
   },
   "categoryAttributes": {
     "title": "Atributos",
@@ -98,9 +123,17 @@
     "nameTaken": "Ya hay otro atributo llamado \"{{name}}\". Elige otro nombre.",
     "namePlaceholder": "Año de lanzamiento",
     "typeLabel": "Tipo de valor",
-    "typeChangeHint": "Los valores ya guardados en los artículos se quedan como están. Revísalos después de cambiar el tipo.",
+    "typeChangeHint": "El tipo o las opciones no se pueden cambiar mientras haya artículos con valores que no encajarían. Corrige primero esos artículos.",
     "deleteMessage": "¿Eliminar «{{name}}»? Se quita de todas las categorías y se pierden los valores guardados en los artículos.",
-    "confirmDelete": "Eliminar atributo"
+    "confirmDelete": "Eliminar atributo",
+    "optionsLabel": "Opciones",
+    "optionsPlaceholder": "Nuevo\nBueno\nGastado",
+    "optionsHint": "Una opción por línea.",
+    "optionsRequired": "Añade al menos una opción.",
+    "tooManyOptions": "Usa {{max}} opciones o menos.",
+    "featuredLabel": "Mostrar en las tarjetas y la tabla de la colección",
+    "featuredHint": "Su valor aparece bajo el nombre de cada artículo, para comparar de un vistazo.",
+    "featuredBadge": "Se muestra en las tarjetas"
   },
   "items": {
     "new": "Nuevo artículo",
@@ -131,7 +164,7 @@
       "date": "Escribe una fecha válida para {{name}}."
     },
     "valueRequired": "{{name}} es obligatorio.",
-    "imageLinkInvalid": "Escribe un enlace completo, que empiece por https://.",
+    "imageLinkInvalid": "Introduce un enlace completo, que empiece por https://.",
     "missingRequired_one": "Falta {{names, list}}, que es obligatorio. Edita el artículo para añadirlo.",
     "missingRequired_other": "Faltan {{names, list}}, que son obligatorios. Edita el artículo para añadirlos.",
     "loadItemError": "No se ha podido cargar este artículo.",
@@ -140,17 +173,27 @@
     "notFoundDescription": "Puede que se haya eliminado. Vuelve a tus artículos para buscar lo que querías.",
     "noValue": "Sin valor",
     "requiredNoValue": "Obligatorio, todavía sin valor",
-    "newDescription": "Elige primero su categoría: decide qué detalles puedes rellenar."
+    "newDescription": "Elige primero su categoría: decide qué detalles puedes rellenar.",
+    "chooseValue": "Elige…",
+    "addAnother": "Guardar y añadir otro",
+    "duplicate": "Duplicar",
+    "duplicated": "Se creó {{name}}. Ajusta lo que cambie y guarda.",
+    "duplicateError": "El artículo no se duplicó. Inténtalo de nuevo."
   },
   "imageField": {
-    "label": "Imagen",
-    "previewAlt": "Vista previa de la imagen del artículo",
-    "upload": "Subir imagen",
-    "uploadAnother": "Subir otra imagen",
-    "remove": "Quitar imagen",
-    "linkLabel": "O pega el enlace de una imagen",
+    "label": "Imágenes",
+    "previewAlt": "Imagen {{number}}",
+    "upload": "Subir imágenes",
+    "remove": "Quitar la imagen {{number}}",
+    "linkLabel": "O añade un enlace a una imagen",
     "wrongType": "Elige una imagen JPG, PNG, WebP o GIF.",
-    "tooLarge": "Elige una imagen de {{maxMb}} MB o menos."
+    "tooLarge": "Elige una imagen de {{maxMb}} MB o menos.",
+    "cover": "Portada",
+    "moveEarlier": "Mover la imagen {{number}} antes",
+    "moveLater": "Mover la imagen {{number}} después",
+    "dropHint": "También puedes soltar o pegar imágenes aquí. La primera es la portada.",
+    "addLink": "Añadir enlace",
+    "tooMany": "Un artículo puede tener hasta {{max}} imágenes."
   },
   "apiErrors": {
     "NETWORK": "No se puede conectar con el servidor. Comprueba que el backend está en marcha e inténtalo de nuevo.",
@@ -186,7 +229,19 @@
     "IMAGE_FIELD_INVALID": "Envía una sola imagen.",
     "UNKNOWN_CATEGORY": "Esa categoría ya no existe. Recarga la página.",
     "UNKNOWN_ATTRIBUTE": "Ese atributo ya no existe. Recarga la página.",
-    "ATTRIBUTE_NOT_IN_CATEGORY": "Uno de los detalles no pertenece a esta categoría. Recarga la página."
+    "ATTRIBUTE_NOT_IN_CATEGORY": "Uno de los detalles no pertenece a esta categoría. Recarga la página.",
+    "OPTIONS_NOT_LIST": "No se pudieron leer las opciones. Recarga la página e inténtalo de nuevo.",
+    "OPTION_TOO_LONG": "Una opción no puede tener más de {{max}} caracteres.",
+    "OPTION_REPEATED": "La opción \"{{option}}\" está repetida.",
+    "TOO_MANY_OPTIONS": "Usa {{max}} opciones o menos.",
+    "OPTIONS_REQUIRED": "Añade al menos una opción.",
+    "NOT_A_URL": "{{field}} debe ser un enlace que empiece por http:// o https://.",
+    "NOT_AN_OPTION": "{{field}} debe ser una de sus opciones. Recarga la página.",
+    "IMAGE_TOO_MANY": "Un artículo puede tener hasta {{max}} imágenes.",
+    "IMAGES_NOT_LIST": "No se pudieron leer las imágenes. Recarga la página e inténtalo de nuevo.",
+    "IMAGE_REFERENCE_INVALID": "Una imagen está desactualizada. Recarga la página e inténtalo de nuevo.",
+    "ATTRIBUTE_VALUES_CONFLICT": "{{count}} valores guardados no encajarían con el nuevo tipo u opciones. Corrige primero esos artículos o mantén los actuales.",
+    "IMAGE_LINK_TOO_LONG": "Un enlace de imagen no puede tener más de {{max}} caracteres."
   },
   "collection": {
     "title": "Colección",
@@ -196,7 +251,7 @@
     "emptyTitle": "Tu colección está vacía",
     "emptyDescription": "Añade lo primero que coleccionas. Aparecerá aquí con su imagen y sus detalles.",
     "search": "Buscar",
-    "searchPlaceholder": "Buscar por nombre",
+    "searchPlaceholder": "Busca por nombre, descripción y detalles",
     "results_one": "{{count}} artículo",
     "results_other": "{{count}} artículos",
     "needsAttention_one": "Solo el artículo al que le faltan datos obligatorios",
@@ -204,6 +259,129 @@
     "missingBadge": "Faltan datos",
     "noMatches": "Ningún artículo coincide con estos filtros.",
     "clearFilters": "Quitar filtros",
-    "back": "Volver a la colección"
+    "back": "Volver a la colección",
+    "sortBy": "Ordenar por",
+    "sortName": "Nombre",
+    "sortAdded": "Fecha de alta",
+    "sortCategory": "Categoría",
+    "sortAttributes": "Atributos",
+    "sortAscending": "Ascendente. Cambiar a descendente",
+    "sortDescending": "Descendente. Cambiar a ascendente",
+    "view": "Vista",
+    "viewGrid": "Vista de cuadrícula",
+    "viewTable": "Vista de tabla",
+    "showMore": "Mostrar más ({{shown}} de {{total}})",
+    "itemNav": "Navegación entre artículos",
+    "previous": "Anterior",
+    "next": "Siguiente"
+  },
+  "favorites": {
+    "add": "Marcar {{name}} como favorito",
+    "remove": "Quitar {{name}} de favoritos",
+    "column": "Favorito",
+    "only_one": "Solo el favorito",
+    "only_other": "Solo los {{count}} favoritos",
+    "error": "No se guardó el favorito. Inténtalo de nuevo."
+  },
+  "filters": {
+    "add": "Añadir filtro por atributo",
+    "remove": "Quitar el filtro {{name}}",
+    "rowLabel": "Filtro {{number}}",
+    "attribute": "Atributo",
+    "operatorLabel": "Comparación",
+    "value": "Valor",
+    "anyValue": "Cualquiera",
+    "operator": {
+      "contains": "contiene",
+      "eq": "es",
+      "gt": "mayor que",
+      "lt": "menor que"
+    },
+    "dateOperator": {
+      "gt": "después de",
+      "lt": "antes de"
+    }
+  },
+  "bulk": {
+    "title": "Acciones para los artículos seleccionados",
+    "select": "Seleccionar",
+    "done": "Listo",
+    "selectItem": "Seleccionar {{name}}",
+    "selected_one": "{{count}} artículo seleccionado",
+    "selected_other": "{{count}} artículos seleccionados",
+    "selectAll_one": "Seleccionar el artículo mostrado",
+    "selectAll_other": "Seleccionar los {{count}} mostrados",
+    "clear": "Quitar selección",
+    "moveTo": "Mover a la categoría",
+    "chooseCategory": "Elige una categoría",
+    "move": "Mover",
+    "moveError": "No se movieron los artículos. Inténtalo de nuevo.",
+    "moved_one": "Se movió {{count}} artículo.",
+    "moved_other": "Se movieron {{count}} artículos.",
+    "moveFailed_one": "No se pudo mover {{count}} artículo. Puede faltarle algún detalle obligatorio o su nombre ya existe en la nueva categoría.",
+    "moveFailed_other": "No se pudieron mover {{count}} artículos. Pueden faltarles detalles obligatorios o sus nombres ya existen en la nueva categoría.",
+    "delete": "Eliminar seleccionados",
+    "deleteMessage_one": "¿Eliminar {{count}} artículo? No se puede deshacer.",
+    "deleteMessage_other": "¿Eliminar {{count}} artículos? No se puede deshacer.",
+    "confirmDelete_one": "Eliminar {{count}} artículo",
+    "confirmDelete_other": "Eliminar {{count}} artículos",
+    "deleted_one": "Se eliminó {{count}} artículo.",
+    "deleted_other": "Se eliminaron {{count}} artículos.",
+    "deleteFailed_one": "No se eliminó {{count}} artículo.",
+    "deleteFailed_other": "No se eliminaron {{count}} artículos."
+  },
+  "unsaved": {
+    "title": "¿Salir sin guardar?",
+    "description": "Tienes cambios sin guardar. Si sales ahora, los perderás.",
+    "stay": "Seguir editando",
+    "leave": "Salir sin guardar"
+  },
+  "gallery": {
+    "show": "Mostrar la imagen {{number}} de {{name}}"
+  },
+  "stats": {
+    "title": "Resumen",
+    "description": "Cómo va tu colección.",
+    "loading": "Cargando el resumen…",
+    "loadError": "No se pudo cargar el resumen.",
+    "items": "Artículos",
+    "categories": "Categorías",
+    "attributes": "Atributos",
+    "favorites": "Favoritos",
+    "needsAttention": "Con detalles pendientes",
+    "byCategory": "Artículos por categoría",
+    "noCategories": "Crea una categoría para verla aquí."
+  },
+  "data": {
+    "title": "Importar y exportar",
+    "description": "Haz una copia de tu colección o trae una desde un archivo.",
+    "exportTitle": "Exportar",
+    "exportDescription": "El JSON conserva categorías, atributos y artículos para poder importarlos de nuevo. El CSV es una tabla plana para hojas de cálculo. Las imágenes subidas se exportan como enlaces a este servidor, no como archivos.",
+    "exportJson": "Exportar JSON",
+    "exportCsv": "Exportar CSV",
+    "importTitle": "Importar",
+    "importDescription": "Elige un archivo JSON o CSV exportado desde aquí. Se crean las categorías y atributos que falten y se omiten los artículos que ya existen. En un CSV, las cinco primeras columnas son nombre, categoría, descripción, favorito e imágenes, y cada columna siguiente es un atributo (los nuevos se crean como texto). Solo se importan las imágenes con enlace.",
+    "importChoose": "Elegir un archivo JSON o CSV",
+    "working": "Trabajando…",
+    "invalidFile": "Ese archivo no es una exportación válida de la colección.",
+    "error": "No funcionó. Inténtalo de nuevo.",
+    "summaryTitle": "Importación terminada",
+    "summaryItems_one": "{{count}} artículo añadido",
+    "summaryItems_other": "{{count}} artículos añadidos",
+    "summaryCategories_one": "{{count}} categoría creada",
+    "summaryCategories_other": "{{count}} categorías creadas",
+    "summaryAttributes_one": "{{count}} atributo creado",
+    "summaryAttributes_other": "{{count}} atributos creados",
+    "summarySkipped_one": "{{count}} artículo omitido porque ya existe",
+    "summarySkipped_other": "{{count}} artículos omitidos porque ya existen",
+    "summaryFailed_one": "{{count}} entrada no se pudo importar",
+    "summaryFailed_other": "{{count}} entradas no se pudieron importar",
+    "csv": {
+      "name": "Nombre",
+      "category": "Categoría",
+      "description": "Descripción",
+      "favorite": "Favorito",
+      "images": "Imágenes"
+    }
   }
 }

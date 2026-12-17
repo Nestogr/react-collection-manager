@@ -13,11 +13,14 @@ import type { ListRequests } from "../hooks/useEditableList";
 
 const REQUESTS: ListRequests<Attribute, AttributeFormValues> = {
   load: getAttributes,
-  create: (values) => createAttribute(values.name, values.dataType),
-  update: (attribute, values) => updateAttribute(attribute.id, values.name, values.dataType),
+  create: (values) => createAttribute(values),
+  update: (attribute, values) => updateAttribute(attribute.id, values),
   remove: deleteAttribute,
   isUnchanged: (attribute, values) =>
-    attribute.name === values.name && attribute.dataType === values.dataType,
+    attribute.name === values.name &&
+    attribute.dataType === values.dataType &&
+    attribute.featured === values.featured &&
+    attribute.options.join("\n") === values.options.join("\n"),
 };
 
 export function AttributesPage() {
