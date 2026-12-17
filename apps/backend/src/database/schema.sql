@@ -8,8 +8,10 @@ CREATE TABLE IF NOT EXISTS categories
 CREATE TABLE IF NOT EXISTS attributes
 (
     id        INT AUTO_INCREMENT PRIMARY KEY,
-    name      VARCHAR(100)                    NOT NULL UNIQUE,
-    data_type ENUM ('text', 'number', 'date') NOT NULL
+    name      VARCHAR(100)                                                        NOT NULL UNIQUE,
+    data_type ENUM ('text', 'number', 'date', 'list', 'boolean', 'url') NOT NULL,
+    options   TEXT,
+    featured  BOOLEAN                                                             NOT NULL DEFAULT FALSE
 );
 
 CREATE TABLE IF NOT EXISTS category_attributes
@@ -29,9 +31,18 @@ CREATE TABLE IF NOT EXISTS items
     name        VARCHAR(150) NOT NULL,
     category_id INT          NOT NULL,
     description TEXT,
-    image       VARCHAR(255),
+    favorite    BOOLEAN      NOT NULL DEFAULT FALSE,
     FOREIGN KEY (category_id) REFERENCES categories (id) ON DELETE CASCADE,
     UNIQUE KEY unique_item_category (name, category_id)
+);
+
+CREATE TABLE IF NOT EXISTS item_images
+(
+    id       INT AUTO_INCREMENT PRIMARY KEY,
+    item_id  INT          NOT NULL,
+    path     VARCHAR(255) NOT NULL,
+    position INT          NOT NULL,
+    FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE
 );
 
 CREATE TABLE IF NOT EXISTS item_attribute_values

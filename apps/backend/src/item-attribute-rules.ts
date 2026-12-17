@@ -19,7 +19,12 @@ export async function checkItemAttributeValues(
   for (const entry of filled) {
     const field = fieldsById.get(entry.attributeId);
     if (field) {
-      checkValueType(entry.value, field.attributeDataType, field.attributeName);
+      checkValueType(
+        entry.value,
+        field.attributeDataType,
+        field.attributeName,
+        field.attributeOptions
+      );
     } else if (savedValues.get(entry.attributeId) !== entry.value) {
       throw new ValidationError(
         "ATTRIBUTE_NOT_IN_CATEGORY",

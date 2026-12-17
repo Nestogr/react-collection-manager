@@ -69,3 +69,11 @@ export async function unassignAttribute(
   );
   return result;
 }
+
+export async function getValuesByAttribute(attributeId: number): Promise<string[]> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    "SELECT value FROM item_attribute_values WHERE attribute_id = ? AND value <> ''",
+    [attributeId]
+  );
+  return rows.map((row) => row.value);
+}

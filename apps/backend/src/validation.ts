@@ -1,4 +1,4 @@
-import type { AttributeDataType } from "shared";
+import { BOOLEAN_VALUES, type AttributeDataType } from "shared";
 
 export type ErrorParams = Record<string, string | number>;
 
@@ -114,12 +114,43 @@ function isIsoDate(value: string): boolean {
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
 }
 
-export function checkValueType(value: string, dataType: AttributeDataType, field: string): void {
+function isHttpUrl(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return url.protocol === "http:" || url.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
+export function checkValueType(
+  value: string,
+  dataType: AttributeDataType,
+  field: string,
+  options: readonly string[] = []
+): void {
   if (dataType === "number" && (value === "" || !Number.isFinite(Number(value)))) {
     throw new ValidationError("NOT_A_NUMBER", `${field} must be a number.`, { field });
   }
   if (dataType === "date" && !isIsoDate(value)) {
     throw new ValidationError("NOT_A_DATE", `${field} must be a date in YYYY-MM-DD format.`, {
+      field,
+    });
+  }
+  if (dataType === "boolean" && !(BOOLEAN_VALUES as readonly string[]).includes(value)) {
+    throw new ValidationError("NOT_BOOLEAN", `${field} must be true or false.`, { field });
+  }
+  if (dataType === "url" && !isHttpUrl(value)) {
+    throw new ValidationError(
+      "NOT_A_URL",
+      `${field} must be a link starting with http:// or https://.`,
+      {
+        field,
+      }
+    );
+  }
+  if (dataType === "list" && !options.includes(value)) {
+    throw new ValidationError("NOT_AN_OPTION", `${field} must be one of the listed options.`, {
       field,
     });
   }
