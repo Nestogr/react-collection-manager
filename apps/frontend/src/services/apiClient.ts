@@ -3,6 +3,7 @@ import i18n from "../i18n";
 
 export const apiClient = axios.create({
   baseURL: "/api",
+  withCredentials: true,
 });
 
 interface ApiErrorBody {

@@ -241,7 +241,13 @@
     "IMAGES_NOT_LIST": "The images couldn't be read. Reload the page and try again.",
     "IMAGE_REFERENCE_INVALID": "An image is out of date. Reload the page and try again.",
     "ATTRIBUTE_VALUES_CONFLICT": "{{count}} saved values wouldn't fit the new type or options. Fix those items first, or keep the current ones.",
-    "IMAGE_LINK_TOO_LONG": "An image link can't be longer than {{max}} characters."
+    "IMAGE_LINK_TOO_LONG": "An image link can't be longer than {{max}} characters.",
+    "UNAUTHENTICATED": "Your session has expired. Sign in again.",
+    "INVALID_CREDENTIALS": "Wrong username or password.",
+    "TOO_MANY_ATTEMPTS": "Too many failed attempts. Try again in a few minutes.",
+    "SETUP_ALREADY_DONE": "The administrator already exists. Reload the page to sign in.",
+    "USERNAME_LENGTH": "The username must have {{min}} to {{max}} characters.",
+    "PASSWORD_LENGTH": "The password must have {{min}} to {{max}} characters."
   },
   "collection": {
     "title": "Collection",
@@ -383,5 +389,25 @@
       "favorite": "Favorite",
       "images": "Images"
     }
+  },
+  "auth": {
+    "loading": "Loading…",
+    "loadError": "The app couldn't be loaded.",
+    "username": "Username",
+    "password": "Password",
+    "confirmPassword": "Confirm password",
+    "usernameRequired": "Enter your username.",
+    "passwordRequired": "Enter your password.",
+    "passwordsDiffer": "The passwords don't match.",
+    "error": "Couldn't sign you in. Try again.",
+    "setupTitle": "Welcome",
+    "setupDescription": "Create the administrator account to start using your collection.",
+    "createAdmin": "Create account",
+    "creating": "Creating…",
+    "loginTitle": "Sign in",
+    "loginDescription": "Enter your username and password to open your collection.",
+    "signIn": "Sign in",
+    "signingIn": "Signing in…",
+    "signOut": "Sign out"
   }
 }

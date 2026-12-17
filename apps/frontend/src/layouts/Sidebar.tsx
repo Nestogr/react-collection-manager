@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Languages,
   ListChecks,
+  LogOut,
   type LucideIcon,
   Palette,
   X,
@@ -14,6 +15,7 @@ import { NavLink, useMatch } from "react-router";
 import { useTranslation } from "react-i18next";
 import { buttonStyles, focusRing } from "../components/buttonStyles";
 import { fieldClass, labelClass } from "../components/formStyles";
+import { useAuth } from "../context/authContext";
 import { LANGUAGE_NAMES, LANGUAGES } from "../i18n";
 import { ROUTES } from "../utils/routes";
 import { setTheme, THEMES, useTheme, type Theme } from "../utils/theme";
@@ -83,6 +85,7 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
   const organizeId = useId();
   const themeId = useId();
   const theme = useTheme();
+  const { user, signOut } = useAuth();
   const isOnItemPage = useMatch(`${ROUTES.itemsRoot}/*`) !== null;
 
   function handleKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -187,6 +190,20 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
             </option>
           ))}
         </select>
+        <div className="mt-4 flex items-center justify-between gap-2 border-t border-rule pt-3">
+          <span className="min-w-0 truncate text-sm text-muted" title={user?.username}>
+            {user?.username}
+          </span>
+          <button
+            type="button"
+            onClick={() => void signOut()}
+            aria-label={t("auth.signOut")}
+            title={t("auth.signOut")}
+            className={buttonStyles.icon}
+          >
+            <LogOut size={18} aria-hidden="true" />
+          </button>
+        </div>
       </div>
     </nav>
   );

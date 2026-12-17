@@ -4,21 +4,32 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import dotenv from "dotenv";
 import { pool } from "./db.js";
+import { requireAuth } from "./auth.js";
+import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import categoryAttributeRoutes from "./routes/category-attribute.routes.js";
 import itemRoutes from "./routes/item.routes.js";
 import itemAttributeValueRoutes from "./routes/item-attribute-value.routes.js";
 import attributeRoutes from "./routes/attribute.routes.js";
 import { handleErrors } from "./middleware/error-handler.js";
+import { deleteExpiredSessions, hasUsers } from "./models/user.model.js";
 import { runMigrations } from "./database/migrations.js";
 import { UPLOADS_DIR, UPLOADS_ROUTE } from "./uploads.js";
 
 dotenv.config();
 
+function parseTrustProxy(value: string): boolean | number | string {
+  if (value === "true") return true;
+  return /^\d+$/.test(value) ? Number(value) : value;
+}
+
 const app = express();
+if (process.env.TRUST_PROXY) app.set("trust proxy", parseTrustProxy(process.env.TRUST_PROXY));
 app.use(express.json());
 
-app.use(UPLOADS_ROUTE, express.static(UPLOADS_DIR));
+app.use("/api/auth", authRoutes);
+app.use("/api", requireAuth);
+app.use(UPLOADS_ROUTE, requireAuth, express.static(UPLOADS_DIR));
 
 app.use("/api/categories", categoryRoutes);
 app.use("/api/categories", categoryAttributeRoutes);
@@ -50,8 +61,11 @@ if (existsSync(path.join(FRONTEND_DIST, "index.html"))) {
 
 app.use(handleErrors);
 
+let adminExists = true;
 try {
   await runMigrations();
+  await deleteExpiredSessions();
+  adminExists = await hasUsers();
 } catch (error) {
   console.error(
     "Couldn't prepare the database. Check DB_HOST, DB_PORT, DB_USER, DB_PASSWORD and DB_NAME in apps/backend/.env, and that MySQL is running.",
@@ -63,4 +77,5 @@ try {
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
   console.log(`Server listening on http://localhost:${PORT}`);
+  if (!adminExists) console.log("No users yet: open the app to create the administrator account.");
 });
