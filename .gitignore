@@ -20,3 +20,6 @@ packages/shared/dist/
 Thumbs.db
 # Uploaded images
 apps/backend/uploads/
+
+# Docker deployment
+backups/
