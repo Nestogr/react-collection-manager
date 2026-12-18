@@ -8,11 +8,6 @@ export async function getAttributes(): Promise<Attribute[]> {
   return response.data;
 }
 
-export async function getAttributeById(id: number): Promise<Attribute> {
-  const response = await apiClient.get<Attribute>(`/attributes/${id}`);
-  return response.data;
-}
-
 export async function createAttribute(input: AttributeInput): Promise<Attribute> {
   const response = await apiClient.post<Attribute>("/attributes", input);
   return response.data;

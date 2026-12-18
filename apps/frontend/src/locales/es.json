@@ -212,12 +212,10 @@
     "NOT_TEXT": "{{field}} tiene que ser texto.",
     "NOT_ONE_OF": "{{field}} tiene que ser uno de estos: {{options}}.",
     "NOT_BOOLEAN": "{{field}} tiene que ser sí o no.",
-    "VALUE_REQUIRED": "Escribe un valor.",
     "CATEGORY_NAME_TAKEN": "Ya existe una categoría con este nombre.",
     "ATTRIBUTE_NAME_TAKEN": "Ya existe un atributo con este nombre.",
     "ITEM_NAME_TAKEN": "Ya existe un artículo con este nombre en esta categoría.",
     "ATTRIBUTE_ALREADY_ASSIGNED": "Este atributo ya está asignado a la categoría.",
-    "VALUE_ALREADY_SET": "Este artículo ya tiene un valor para el atributo.",
     "NOT_FOUND": "Ya no existe. Recarga la página.",
     "NOT_A_NUMBER": "{{field}} tiene que ser un número.",
     "NOT_A_DATE": "{{field}} tiene que ser una fecha válida.",
@@ -241,7 +239,13 @@
     "IMAGES_NOT_LIST": "No se pudieron leer las imágenes. Recarga la página e inténtalo de nuevo.",
     "IMAGE_REFERENCE_INVALID": "Una imagen está desactualizada. Recarga la página e inténtalo de nuevo.",
     "ATTRIBUTE_VALUES_CONFLICT": "{{count}} valores guardados no encajarían con el nuevo tipo u opciones. Corrige primero esos artículos o mantén los actuales.",
-    "IMAGE_LINK_TOO_LONG": "Un enlace de imagen no puede tener más de {{max}} caracteres."
+    "IMAGE_LINK_TOO_LONG": "Un enlace de imagen no puede tener más de {{max}} caracteres.",
+    "UNAUTHENTICATED": "Tu sesión ha caducado. Inicia sesión de nuevo.",
+    "INVALID_CREDENTIALS": "Usuario o contraseña incorrectos.",
+    "TOO_MANY_ATTEMPTS": "Demasiados intentos fallidos. Inténtalo de nuevo en unos minutos.",
+    "SETUP_ALREADY_DONE": "El administrador ya existe. Recarga la página para iniciar sesión.",
+    "USERNAME_LENGTH": "El usuario debe tener de {{min}} a {{max}} caracteres.",
+    "PASSWORD_LENGTH": "La contraseña debe tener de {{min}} a {{max}} caracteres."
   },
   "collection": {
     "title": "Colección",
@@ -383,5 +387,25 @@
       "favorite": "Favorito",
       "images": "Imágenes"
     }
+  },
+  "auth": {
+    "loading": "Cargando…",
+    "loadError": "No se pudo cargar la aplicación.",
+    "username": "Usuario",
+    "password": "Contraseña",
+    "confirmPassword": "Confirmar contraseña",
+    "usernameRequired": "Escribe tu usuario.",
+    "passwordRequired": "Escribe tu contraseña.",
+    "passwordsDiffer": "Las contraseñas no coinciden.",
+    "error": "No se pudo iniciar sesión. Inténtalo de nuevo.",
+    "setupTitle": "Bienvenido",
+    "setupDescription": "Crea la cuenta de administrador para empezar a usar tu colección.",
+    "createAdmin": "Crear cuenta",
+    "creating": "Creando…",
+    "loginTitle": "Iniciar sesión",
+    "loginDescription": "Escribe tu usuario y contraseña para abrir tu colección.",
+    "signIn": "Entrar",
+    "signingIn": "Entrando…",
+    "signOut": "Cerrar sesión"
   }
 }

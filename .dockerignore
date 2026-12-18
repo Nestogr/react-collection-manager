@@ -1,0 +1,9 @@
+.git
+.idea
+**/.env
+**/node_modules
+**/dist
+apps/backend/uploads
+backups
+*.log
+**/*.md

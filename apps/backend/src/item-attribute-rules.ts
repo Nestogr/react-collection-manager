@@ -4,13 +4,12 @@ import { checkValueType, ValidationError } from "./validation.js";
 
 interface CheckOptions {
   savedValues?: Map<number, string>;
-  requireAll?: boolean;
 }
 
 export async function checkItemAttributeValues(
   categoryId: number,
   values: ItemAttributeValueInput[],
-  { savedValues = new Map(), requireAll = true }: CheckOptions = {}
+  { savedValues = new Map() }: CheckOptions = {}
 ): Promise<void> {
   const fields = await getAttributesByCategory(categoryId);
   const fieldsById = new Map(fields.map((field) => [field.attributeId, field]));
@@ -34,7 +33,6 @@ export async function checkItemAttributeValues(
     }
   }
 
-  if (!requireAll) return;
   const filledIds = new Set(filled.map((entry) => entry.attributeId));
   const missing = fields.filter((field) => field.required && !filledIds.has(field.attributeId));
   if (missing.length > 0) {

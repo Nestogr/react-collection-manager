@@ -1,14 +1,13 @@
 {
   "name": "react-collection-manager",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
   "private": true,
   "workspaces": [
     "apps/*",
     "packages/*"
   ],
   "scripts": {
+    "start": "npm run start --workspace=apps/backend",
     "migrate": "npm run migrate --workspace=apps/backend",
     "build": "npm run build:shared && npm run build:backend && npm run build:frontend",
     "build:shared": "npm run build --workspace=packages/shared",
@@ -20,8 +19,6 @@
     "type": "git",
     "url": "git+https://github.com/Nestogr/react-collection-manager.git"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "bugs": {
     "url": "https://github.com/Nestogr/react-collection-manager/issues"

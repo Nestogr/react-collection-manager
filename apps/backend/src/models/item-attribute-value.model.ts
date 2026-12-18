@@ -1,6 +1,6 @@
 import { pool } from "../db.js";
-import type { ResultSetHeader, RowDataPacket } from "mysql2";
-import type { ItemAttributeValue, ItemAttributeValueWithAttribute } from "shared";
+import type { RowDataPacket } from "mysql2";
+import type { ItemAttributeValueWithAttribute } from "shared";
 
 function mapItemAttributeValueWithAttribute(row: RowDataPacket): ItemAttributeValueWithAttribute {
   return {
@@ -28,46 +28,6 @@ export async function getAttributesByItem(
     [itemId]
   );
   return rows.map(mapItemAttributeValueWithAttribute);
-}
-
-export async function assignAttribute(
-  itemId: number,
-  attributeId: number,
-  value: string
-): Promise<ItemAttributeValue> {
-  const [result] = await pool.query<ResultSetHeader>(
-    `INSERT INTO item_attribute_values (item_id, attribute_id, value) VALUES (?, ?, ?)`,
-    [itemId, attributeId, value]
-  );
-  return {
-    id: result.insertId,
-    itemId,
-    attributeId,
-    value,
-  };
-}
-
-export async function updateAttribute(
-  itemId: number,
-  attributeId: number,
-  value: string
-): Promise<ResultSetHeader> {
-  const [result] = await pool.query<ResultSetHeader>(
-    `UPDATE item_attribute_values SET value = ? WHERE item_id = ? AND attribute_id = ?`,
-    [value, itemId, attributeId]
-  );
-  return result;
-}
-
-export async function unassignAttribute(
-  itemId: number,
-  attributeId: number
-): Promise<ResultSetHeader> {
-  const [result] = await pool.query<ResultSetHeader>(
-    `DELETE FROM item_attribute_values WHERE item_id = ? AND attribute_id = ?`,
-    [itemId, attributeId]
-  );
-  return result;
 }
 
 export async function getValuesByAttribute(attributeId: number): Promise<string[]> {

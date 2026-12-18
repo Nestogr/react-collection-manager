@@ -4,12 +4,18 @@ import dotenv from "dotenv";
 
 dotenv.config();
 
-export const pool: Pool = mysql.createPool({
+export const connectionOptions = {
   host: process.env.DB_HOST ?? "localhost",
   port: process.env.DB_PORT ? Number(process.env.DB_PORT) : 3306,
   user: process.env.DB_USER ?? "",
   password: process.env.DB_PASSWORD ?? "",
-  database: process.env.DB_NAME ?? "",
+};
+
+export const DATABASE_NAME = process.env.DB_NAME ?? "";
+
+export const pool: Pool = mysql.createPool({
+  ...connectionOptions,
+  database: DATABASE_NAME,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
@@ -32,12 +38,16 @@ export async function withTransaction<T>(
   }
 }
 
+export function hasMysqlCode(error: unknown, code: string): boolean {
+  return (error as { code?: unknown } | null)?.code === code;
+}
+
 export function isDuplicateEntryError(error: unknown): boolean {
-  return (error as { code?: unknown } | null)?.code === "ER_DUP_ENTRY";
+  return hasMysqlCode(error, "ER_DUP_ENTRY");
 }
 
 export function isMissingReferenceError(error: unknown): boolean {
-  return (error as { code?: unknown } | null)?.code === "ER_NO_REFERENCED_ROW_2";
+  return hasMysqlCode(error, "ER_NO_REFERENCED_ROW_2");
 }
 
 export async function orConflict<T>(write: Promise<T>, code: string, message: string): Promise<T> {
