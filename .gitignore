@@ -1,12 +1,9 @@
 # Dependencias
 node_modules/
-**/node_modules/
 
 # Variables de entorno
 .env
 .env.local
-**/.env
-**/.env.local
 
 # Builds / compilados (backend y shared; frontend ya lo cubre su propio .gitignore)
 apps/backend/dist/
@@ -21,5 +18,5 @@ Thumbs.db
 # Uploaded images
 apps/backend/uploads/
 
-# Docker deployment
+# Backups
 backups/

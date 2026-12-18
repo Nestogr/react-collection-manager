@@ -77,26 +77,30 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   next();
 }
 
-const MAX_FAILURES = 10;
-const FAILURE_WINDOW_MS = 15 * 60 * 1000;
-const failures = new Map<string, { count: number; resetAt: number }>();
+const MAX_ATTEMPTS = 10;
+const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
+const MAX_TRACKED_CLIENTS = 1000;
+const attempts = new Map<string, { count: number; resetAt: number }>();
 
 export const loginThrottle = {
-  assertOpen(req: Request) {
+  // Counts the attempt before any slow work, so parallel requests can't all slip under the limit.
+  attempt(req: Request) {
     const key = req.ip ?? "";
-    const entry = failures.get(key);
-    if (entry && entry.resetAt <= Date.now()) failures.delete(key);
-    else if (entry && entry.count >= MAX_FAILURES) {
+    const now = Date.now();
+    if (attempts.size > MAX_TRACKED_CLIENTS) {
+      for (const [client, tracked] of attempts) if (tracked.resetAt <= now) attempts.delete(client);
+    }
+    let entry = attempts.get(key);
+    if (!entry || entry.resetAt <= now) {
+      entry = { count: 0, resetAt: now + ATTEMPT_WINDOW_MS };
+      attempts.set(key, entry);
+    }
+    if (entry.count >= MAX_ATTEMPTS) {
       throw new HttpError(429, "TOO_MANY_ATTEMPTS", "Too many failed attempts. Try again later.");
     }
-  },
-  recordFailure(req: Request) {
-    const key = req.ip ?? "";
-    const entry = failures.get(key);
-    if (entry) entry.count += 1;
-    else failures.set(key, { count: 1, resetAt: Date.now() + FAILURE_WINDOW_MS });
+    entry.count += 1;
   },
   reset(req: Request) {
-    failures.delete(req.ip ?? "");
+    attempts.delete(req.ip ?? "");
   },
 };

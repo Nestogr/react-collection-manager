@@ -63,14 +63,13 @@ export class AuthController {
   }
 
   static async login(req: Request, res: Response) {
-    loginThrottle.assertOpen(req);
+    loginThrottle.attempt(req);
     const body = readBody(req.body);
     const username = typeof body.username === "string" ? body.username.trim() : "";
     const password = typeof body.password === "string" ? body.password : "";
     const credentials = username ? await getCredentials(username) : null;
     const valid = await verifyPassword(password, credentials?.passwordHash ?? null);
     if (!credentials || !valid) {
-      loginThrottle.recordFailure(req);
       throw new HttpError(401, "INVALID_CREDENTIALS", "Wrong username or password.");
     }
     loginThrottle.reset(req);

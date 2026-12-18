@@ -5,13 +5,5 @@
 **/dist
 apps/backend/uploads
 backups
-prueba.txt
 *.log
 **/*.md
-app.sh
-app.bat
-docker-compose.yml
-Dockerfile
-.dockerignore
-.gitattributes
-.env.example
