@@ -34,6 +34,7 @@ CREATE TABLE IF NOT EXISTS attributes
     data_type ENUM ('text', 'number', 'date', 'list', 'boolean', 'url') NOT NULL,
     options   TEXT,
     featured  BOOLEAN                                                             NOT NULL DEFAULT FALSE,
+    unit      VARCHAR(20)                                                         NULL,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     UNIQUE KEY unique_attribute_name (user_id, name)
 );
@@ -78,4 +79,14 @@ CREATE TABLE IF NOT EXISTS item_attribute_values
     FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE,
     FOREIGN KEY (attribute_id) REFERENCES attributes (id) ON DELETE CASCADE,
     UNIQUE KEY unique_item_attribute (item_id, attribute_id)
+);
+
+CREATE TABLE IF NOT EXISTS reports
+(
+    id         INT AUTO_INCREMENT PRIMARY KEY,
+    user_id    INT          NOT NULL,
+    name       VARCHAR(100) NOT NULL,
+    definition TEXT         NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    UNIQUE KEY unique_report_name (user_id, name)
 );

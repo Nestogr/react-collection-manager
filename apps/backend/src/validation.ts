@@ -1,5 +1,5 @@
 import {
-  BOOLEAN_VALUES,
+  isValueOfType,
   PASSWORD_MAX_LENGTH,
   PASSWORD_MIN_LENGTH,
   USERNAME_MAX_LENGTH,
@@ -33,6 +33,7 @@ const ENTITY_LABELS = {
   attribute: "Attribute",
   item: "Item",
   user: "User",
+  report: "Report",
   categoryAttribute: "Category-Attribute relation",
 } as const;
 
@@ -115,20 +116,13 @@ export function readBoolean(value: unknown, field: string, fallback?: boolean): 
   return value;
 }
 
-function isIsoDate(value: string): boolean {
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
-  const date = new Date(`${value}T00:00:00Z`);
-  return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
-}
-
-function isHttpUrl(value: string): boolean {
-  try {
-    const url = new URL(value);
-    return url.protocol === "http:" || url.protocol === "https:";
-  } catch {
-    return false;
-  }
-}
+const TYPE_ERRORS = {
+  number: ["NOT_A_NUMBER", "must be a number."],
+  date: ["NOT_A_DATE", "must be a date in YYYY-MM-DD format."],
+  boolean: ["NOT_BOOLEAN", "must be true or false."],
+  url: ["NOT_A_URL", "must be a link starting with http:// or https://."],
+  list: ["NOT_AN_OPTION", "must be one of the listed options."],
+} as const;
 
 export function checkValueType(
   value: string,
@@ -136,31 +130,9 @@ export function checkValueType(
   field: string,
   options: readonly string[] = []
 ): void {
-  if (dataType === "number" && (value === "" || !Number.isFinite(Number(value)))) {
-    throw new ValidationError("NOT_A_NUMBER", `${field} must be a number.`, { field });
-  }
-  if (dataType === "date" && !isIsoDate(value)) {
-    throw new ValidationError("NOT_A_DATE", `${field} must be a date in YYYY-MM-DD format.`, {
-      field,
-    });
-  }
-  if (dataType === "boolean" && !(BOOLEAN_VALUES as readonly string[]).includes(value)) {
-    throw new ValidationError("NOT_BOOLEAN", `${field} must be true or false.`, { field });
-  }
-  if (dataType === "url" && !isHttpUrl(value)) {
-    throw new ValidationError(
-      "NOT_A_URL",
-      `${field} must be a link starting with http:// or https://.`,
-      {
-        field,
-      }
-    );
-  }
-  if (dataType === "list" && !options.includes(value)) {
-    throw new ValidationError("NOT_AN_OPTION", `${field} must be one of the listed options.`, {
-      field,
-    });
-  }
+  if (dataType === "text" || isValueOfType(value, dataType, options)) return;
+  const [code, requirement] = TYPE_ERRORS[dataType];
+  throw new ValidationError(code, `${field} ${requirement}`, { field });
 }
 
 function readBounded(value: unknown, what: string, min: number, max: number, code: string) {

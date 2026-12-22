@@ -65,6 +65,9 @@ async function upgradeExistingTables(connection: Connection) {
       "ALTER TABLE attributes ADD COLUMN featured BOOLEAN NOT NULL DEFAULT FALSE"
     );
   }
+  if (!columns.has("attributes.unit")) {
+    await connection.query("ALTER TABLE attributes ADD COLUMN unit VARCHAR(20) NULL");
+  }
   if (columns.get("attributes.data_type")?.toLowerCase() !== DATA_TYPE_ENUM) {
     await connection.query(`ALTER TABLE attributes MODIFY data_type ${DATA_TYPE_ENUM} NOT NULL`);
   }

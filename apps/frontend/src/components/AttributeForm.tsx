@@ -1,6 +1,6 @@
 import { useId, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { MAX_ATTRIBUTE_OPTIONS } from "shared";
+import { MAX_ATTRIBUTE_OPTIONS, MAX_ATTRIBUTE_UNIT_LENGTH } from "shared";
 import { DATA_TYPES, type DataType } from "../utils/dataTypes";
 import { EntityForm, type EntityFormProps } from "./EntityForm";
 import { Field } from "./Field";
@@ -11,6 +11,7 @@ export interface AttributeFormValues {
   dataType: DataType;
   options: string[];
   featured: boolean;
+  unit: string;
 }
 
 function parseOptions(text: string): string[] {
@@ -35,6 +36,8 @@ export function AttributeForm({
   const [optionsText, setOptionsText] = useState((initialValues?.options ?? []).join("\n"));
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [featured, setFeatured] = useState(initialValues?.featured ?? false);
+  const [unit, setUnit] = useState(initialValues?.unit ?? "");
+  const unitId = useId();
   const typeHintId = useId();
   const typeGroupName = useId();
   const optionsId = useId();
@@ -70,6 +73,7 @@ export function AttributeForm({
           dataType,
           options: dataType === "list" ? parseOptions(optionsText) : [],
           featured,
+          unit: dataType === "number" ? unit.trim() : "",
         })
       }
     >
@@ -115,6 +119,20 @@ export function AttributeForm({
           </p>
         )}
       </fieldset>
+
+      {dataType === "number" && (
+        <Field id={unitId} label={t("attributes.unitLabel")} optional>
+          <input
+            id={unitId}
+            value={unit}
+            maxLength={MAX_ATTRIBUTE_UNIT_LENGTH}
+            placeholder={t("attributes.unitPlaceholder")}
+            onChange={(event) => setUnit(event.target.value)}
+            className={fieldClass}
+          />
+          <p className="text-sm text-muted">{t("attributes.unitHint")}</p>
+        </Field>
+      )}
 
       {dataType === "list" && (
         <Field id={optionsId} label={t("attributes.optionsLabel")} error={optionsError}>

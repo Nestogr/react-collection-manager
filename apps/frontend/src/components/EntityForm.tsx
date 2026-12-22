@@ -11,7 +11,7 @@ export interface EntityFormProps<V> extends FormHandlers<V> {
   submitLabel: string;
 }
 
-export type EntityCopyKey = "categories" | "attributes" | "items" | "users";
+export type EntityCopyKey = "categories" | "attributes" | "items" | "users" | "reports";
 
 interface EntityFormBaseProps {
   copyKey: EntityCopyKey;

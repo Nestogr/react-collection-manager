@@ -12,6 +12,7 @@ import itemRoutes from "./routes/item.routes.js";
 import itemAttributeValueRoutes from "./routes/item-attribute-value.routes.js";
 import attributeRoutes from "./routes/attribute.routes.js";
 import userRoutes from "./routes/user.routes.js";
+import reportRoutes from "./routes/report.routes.js";
 import { handleErrors } from "./middleware/error-handler.js";
 import { deleteExpiredSessions, hasUsers } from "./models/user.model.js";
 import { runMigrations } from "./database/migrations.js";
@@ -37,6 +38,7 @@ app.use("/api/categories", categoryAttributeRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/items", itemAttributeValueRoutes);
 app.use("/api/attributes", attributeRoutes);
+app.use("/api/reports", reportRoutes);
 app.use("/api/users", requireAdmin, userRoutes);
 
 app.get("/health", async (req, res) => {

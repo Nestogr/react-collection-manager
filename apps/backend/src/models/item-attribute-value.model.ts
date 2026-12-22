@@ -30,10 +30,38 @@ export async function getAttributesByItem(
   return rows.map(mapItemAttributeValueWithAttribute);
 }
 
+// The values some item can show: those of a category that still has the attribute.
 export async function getValuesByAttribute(attributeId: number): Promise<string[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT value FROM item_attribute_values WHERE attribute_id = ? AND value <> ''",
+    `SELECT item_attribute_values.value
+       FROM item_attribute_values
+       JOIN items ON items.id = item_attribute_values.item_id
+       JOIN category_attributes
+         ON category_attributes.category_id = items.category_id
+        AND category_attributes.attribute_id = item_attribute_values.attribute_id
+      WHERE item_attribute_values.attribute_id = ? AND item_attribute_values.value <> ''`,
     [attributeId]
   );
   return rows.map((row) => row.value);
+}
+
+// Values left behind by unassigning an attribute are kept so assigning it again restores them.
+export async function getHiddenValuesByAttribute(
+  attributeId: number
+): Promise<{ id: number; value: string }[]> {
+  const [rows] = await pool.query<RowDataPacket[]>(
+    `SELECT item_attribute_values.id, item_attribute_values.value
+       FROM item_attribute_values
+       JOIN items ON items.id = item_attribute_values.item_id
+       LEFT JOIN category_attributes
+         ON category_attributes.category_id = items.category_id
+        AND category_attributes.attribute_id = item_attribute_values.attribute_id
+      WHERE item_attribute_values.attribute_id = ? AND category_attributes.id IS NULL`,
+    [attributeId]
+  );
+  return rows.map((row) => ({ id: row.id, value: row.value }));
+}
+
+export async function deleteValues(ids: number[]): Promise<void> {
+  if (ids.length > 0) await pool.query("DELETE FROM item_attribute_values WHERE id IN (?)", [ids]);
 }

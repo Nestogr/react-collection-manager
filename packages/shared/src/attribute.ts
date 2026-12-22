@@ -3,6 +3,7 @@ export const ATTRIBUTE_DATA_TYPES = ["text", "number", "date", "list", "boolean"
 export type AttributeDataType = (typeof ATTRIBUTE_DATA_TYPES)[number];
 
 export const MAX_ATTRIBUTE_OPTIONS = 50;
+export const MAX_ATTRIBUTE_UNIT_LENGTH = 20;
 
 export const BOOLEAN_VALUES = ["true", "false"] as const;
 
@@ -12,4 +13,7 @@ export interface Attribute {
   dataType: AttributeDataType;
   options: string[];
   featured: boolean;
+  /** Written after number values, such as € or s; empty when there is none. */
+  unit: string;
+  categoryIds: number[];
 }

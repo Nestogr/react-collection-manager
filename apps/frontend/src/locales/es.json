@@ -134,7 +134,10 @@
     "tooManyOptions": "Usa {{max}} opciones o menos.",
     "featuredLabel": "Mostrar en las tarjetas y la tabla de la colección",
     "featuredHint": "Su valor aparece bajo el nombre de cada artículo, para comparar de un vistazo.",
-    "featuredBadge": "Se muestra en las tarjetas"
+    "featuredBadge": "Se muestra en las tarjetas",
+    "unitLabel": "Moneda o unidad de medida",
+    "unitPlaceholder": "€, segundos, kg…",
+    "unitHint": "Se muestra después del número, en los artículos y en las estadísticas."
   },
   "items": {
     "new": "Nuevo artículo",
@@ -250,7 +253,9 @@
     "FORBIDDEN": "Solo los administradores pueden hacer esto.",
     "USER_NAME_TAKEN": "Ya existe un usuario con este nombre.",
     "OWN_ROLE_LOCKED": "No puedes cambiar tu propio rol.",
-    "OWN_ACCOUNT_LOCKED": "No puedes eliminar tu propia cuenta."
+    "OWN_ACCOUNT_LOCKED": "No puedes eliminar tu propia cuenta.",
+    "REPORT_NAME_TAKEN": "Ya existe una estadística con este nombre.",
+    "REPORT_ATTRIBUTE_TYPE": "Ese cálculo no funciona con este tipo de atributo."
   },
   "collection": {
     "title": "Colección",
@@ -365,7 +370,7 @@
     "title": "Importar y exportar",
     "description": "Haz una copia de tu colección o trae una desde un archivo.",
     "exportTitle": "Exportar",
-    "exportDescription": "El JSON conserva categorías, atributos y artículos para poder importarlos de nuevo. El CSV es una tabla plana para hojas de cálculo. Las imágenes subidas se exportan como enlaces a este servidor, no como archivos.",
+    "exportDescription": "El JSON conserva categorías, atributos y artículos para poder importarlos de nuevo. El CSV es una tabla plana para hojas de cálculo. Las imágenes subidas se exportan como enlaces a este servidor, no como archivos. El JSON también guarda tus estadísticas.",
     "exportJson": "Exportar JSON",
     "exportCsv": "Exportar CSV",
     "importTitle": "Importar",
@@ -391,7 +396,11 @@
       "description": "Descripción",
       "favorite": "Favorito",
       "images": "Imágenes"
-    }
+    },
+    "summaryReports_one": "{{count}} estadística creada",
+    "summaryReports_other": "{{count}} estadísticas creadas",
+    "summarySkippedReports_one": "{{count}} estadística omitida porque ya existe",
+    "summarySkippedReports_other": "{{count}} estadísticas omitidas porque ya existen"
   },
   "auth": {
     "loading": "Cargando…",
@@ -438,5 +447,48 @@
     "you": "(tú)",
     "deleteMessage": "¿Eliminar «{{name}}»? Toda su colección (categorías, atributos y elementos) se elimina con la cuenta.",
     "confirmDelete": "Eliminar usuario"
+  },
+  "reports": {
+    "title": "Mis estadísticas",
+    "new": "Nueva estadística",
+    "add": "Guardar estadística",
+    "loading": "Cargando tus estadísticas…",
+    "loadError": "No se pudieron cargar tus estadísticas.",
+    "emptyTitle": "Crea tus propias estadísticas",
+    "emptyDescription": "Por ejemplo, cuánto vale tu colección sumando el precio de cada artículo, o cuántos tienes de antes de cierto año.",
+    "emptyAction": "Crear la primera",
+    "saveError": "No se guardó la estadística. Inténtalo de nuevo.",
+    "deleteError": "No se eliminó la estadística. Inténtalo de nuevo.",
+    "nameRequired": "Ponle un nombre a la estadística.",
+    "nameTaken": "Ya hay otra estadística llamada \"{{name}}\". Elige otro nombre.",
+    "namePlaceholder": "Valor de mi colección",
+    "measure": "Qué calcular",
+    "measures": {
+      "count": "Contar artículos",
+      "sum": "Suma",
+      "avg": "Media",
+      "min": "Mínimo",
+      "max": "Máximo"
+    },
+    "attribute": "Del atributo",
+    "noAttribute": {
+      "sum": "Para sumar necesitas un atributo de tipo Número en la categoría elegida.",
+      "avg": "Para calcular la media necesitas un atributo de tipo Número en la categoría elegida.",
+      "min": "Necesitas un atributo de tipo Número o Fecha en la categoría elegida.",
+      "max": "Necesitas un atributo de tipo Número o Fecha en la categoría elegida."
+    },
+    "conditions": "Condiciones",
+    "favoritesOnly": "Solo favoritos",
+    "preview": "Resultado",
+    "coverage_one": "{{withValue}} de {{count}} artículo con valor",
+    "coverage_other": "{{withValue}} de {{count}} artículos con valor",
+    "filterCount_one": "{{count}} filtro",
+    "filterCount_other": "{{count}} filtros",
+    "broken": "Usa una categoría o un atributo que se ha eliminado, ha cambiado de tipo o ya no está en la categoría. Edítala o elimínala.",
+    "deleteMessage": "¿Eliminar «{{name}}»? Tus artículos no se modifican.",
+    "confirmDelete": "Eliminar estadística",
+    "brokenEditing": "Parte de lo que usaba ya no existe y se ha quitado o sustituido. Revisa el cálculo, la categoría y las condiciones antes de guardar.",
+    "showOnHome": "Mostrar en la colección (pantalla de inicio)",
+    "onHome": "En la colección"
   }
 }

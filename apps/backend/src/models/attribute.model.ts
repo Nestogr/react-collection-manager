@@ -7,6 +7,7 @@ export interface AttributeFields {
   dataType: AttributeDataType;
   options: string[];
   featured: boolean;
+  unit: string;
 }
 
 export function parseOptions(raw: unknown): string[] {
@@ -26,8 +27,19 @@ function mapAttribute(row: RowDataPacket): Attribute {
     dataType: row.data_type,
     options: parseOptions(row.options),
     featured: Boolean(row.featured),
+    unit: row.unit ?? "",
+    categoryIds:
+      typeof row.category_ids === "string"
+        ? JSON.parse(row.category_ids)
+        : (row.category_ids ?? []),
   };
 }
+
+const SELECT_ATTRIBUTES = `
+  SELECT attributes.*,
+    (SELECT JSON_ARRAYAGG(category_id) FROM category_attributes
+      WHERE attribute_id = attributes.id) AS category_ids
+  FROM attributes`;
 
 function storedOptions(fields: AttributeFields): string | null {
   return fields.dataType === "list" ? JSON.stringify(fields.options) : null;
@@ -35,7 +47,7 @@ function storedOptions(fields: AttributeFields): string | null {
 
 export async function getAttributes(userId: number): Promise<Attribute[]> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM attributes WHERE user_id = ? ORDER BY name",
+    `${SELECT_ATTRIBUTES} WHERE user_id = ? ORDER BY name`,
     [userId]
   );
   return rows.map(mapAttribute);
@@ -43,7 +55,7 @@ export async function getAttributes(userId: number): Promise<Attribute[]> {
 
 export async function getAttributeById(userId: number, id: number): Promise<Attribute | null> {
   const [rows] = await pool.query<RowDataPacket[]>(
-    "SELECT * FROM attributes WHERE id = ? AND user_id = ?",
+    `${SELECT_ATTRIBUTES} WHERE id = ? AND user_id = ?`,
     [id, userId]
   );
   return rows[0] ? mapAttribute(rows[0]) : null;
@@ -51,13 +63,21 @@ export async function getAttributeById(userId: number, id: number): Promise<Attr
 
 export async function createAttribute(userId: number, fields: AttributeFields): Promise<Attribute> {
   const [result] = await pool.query<ResultSetHeader>(
-    "INSERT INTO attributes (user_id, name, data_type, options, featured) VALUES (?, ?, ?, ?, ?)",
-    [userId, fields.name, fields.dataType, storedOptions(fields), fields.featured]
+    "INSERT INTO attributes (user_id, name, data_type, options, featured, unit) VALUES (?, ?, ?, ?, ?, ?)",
+    [
+      userId,
+      fields.name,
+      fields.dataType,
+      storedOptions(fields),
+      fields.featured,
+      fields.unit || null,
+    ]
   );
   return {
     id: result.insertId,
     ...fields,
     options: fields.dataType === "list" ? fields.options : [],
+    categoryIds: [],
   };
 }
 
@@ -67,8 +87,16 @@ export async function updateAttribute(
   fields: AttributeFields
 ): Promise<ResultSetHeader> {
   const [result] = await pool.query<ResultSetHeader>(
-    "UPDATE attributes SET name = ?, data_type = ?, options = ?, featured = ? WHERE id = ? AND user_id = ?",
-    [fields.name, fields.dataType, storedOptions(fields), fields.featured, id, userId]
+    "UPDATE attributes SET name = ?, data_type = ?, options = ?, featured = ?, unit = ? WHERE id = ? AND user_id = ?",
+    [
+      fields.name,
+      fields.dataType,
+      storedOptions(fields),
+      fields.featured,
+      fields.unit || null,
+      id,
+      userId,
+    ]
   );
   return result;
 }

@@ -15,6 +15,9 @@ interface EditableRowProps<V> {
   renderForm: (handlers: FormHandlers<V>) => ReactNode;
   extraAction?: ReactNode;
   panel?: ReactNode;
+  /** Puts the actions under the content, for narrow cards. */
+  stacked?: boolean;
+  className?: string;
   children: ReactNode;
 }
 
@@ -35,6 +38,8 @@ export function EditableRow<V>({
   extraAction,
   panel,
   children,
+  stacked = false,
+  className,
 }: EditableRowProps<V>) {
   const { t } = useTranslation();
   const rowRef = useRef<HTMLDivElement>(null);
@@ -68,7 +73,7 @@ export function EditableRow<V>({
   const isConfirmingDelete = state.mode === "confirmingDelete";
 
   return (
-    <li>
+    <li className={className}>
       <Collapse open={!state.isRemoving} onClosed={state.onRemoved}>
         <div ref={rowRef} className={`px-5 py-4 ${isEditing ? "bg-slate-50" : ""}`}>
           {isEditing ? (
@@ -83,7 +88,11 @@ export function EditableRow<V>({
               />
             </div>
           ) : (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <div
+              className={`flex flex-col gap-3 ${
+                stacked ? "" : "sm:flex-row sm:items-start sm:justify-between"
+              }`}
+            >
               <div className="min-w-0">{children}</div>
               {!isConfirmingDelete && (
                 <div className="flex shrink-0 flex-wrap gap-1">

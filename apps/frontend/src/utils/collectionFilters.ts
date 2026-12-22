@@ -1,12 +1,11 @@
-import type { Attribute, AttributeDataType, Item } from "shared";
-
-export type FilterOperator = "contains" | "eq" | "gt" | "lt";
-
-export interface AttributeFilter {
-  attributeId: number;
-  operator: FilterOperator;
-  value: string;
-}
+import {
+  operatorsFor,
+  type Attribute,
+  type AttributeDataType,
+  type AttributeFilter,
+  type FilterOperator,
+  type Item,
+} from "shared";
 
 export type SortField = "name" | "added" | "category" | `attr:${number}`;
 export type SortDirection = "asc" | "desc";
@@ -18,12 +17,6 @@ export interface CollectionSort {
 }
 
 export const FILTER_PARAM = "f";
-
-export function operatorsFor(dataType: AttributeDataType): FilterOperator[] {
-  if (dataType === "number" || dataType === "date") return ["eq", "gt", "lt"];
-  if (dataType === "list" || dataType === "boolean") return ["eq"];
-  return ["contains"];
-}
 
 export function parseFilters(
   searchParams: URLSearchParams,
@@ -76,7 +69,7 @@ export function valueOfAttribute(item: Item, attributeId: number): string | unde
   return value === undefined || value === "" ? undefined : value;
 }
 
-function compareValues(dataType: AttributeDataType, first: string, second: string): number {
+export function compareValues(dataType: AttributeDataType, first: string, second: string): number {
   return dataType === "number" ? Number(first) - Number(second) : first.localeCompare(second);
 }
 

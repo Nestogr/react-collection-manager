@@ -52,7 +52,11 @@ export function AttributeFields({
           <Field
             key={field.attributeId}
             id={inputId}
-            label={field.attributeName}
+            label={
+              field.attributeUnit
+                ? `${field.attributeName} (${field.attributeUnit})`
+                : field.attributeName
+            }
             optional={!field.required}
             error={error}
           >

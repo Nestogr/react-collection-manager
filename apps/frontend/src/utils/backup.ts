@@ -1,4 +1,12 @@
-import { ATTRIBUTE_DATA_TYPES, MAX_ITEM_IMAGES, type Attribute } from "shared";
+import {
+  ATTRIBUTE_DATA_TYPES,
+  FILTER_OPERATORS,
+  MAX_ITEM_IMAGES,
+  REPORT_MEASURES,
+  type Attribute,
+  type AttributeFilter,
+  type ReportInput,
+} from "shared";
 import { createAttribute } from "../services/attribute.service";
 import {
   assignCategoryAttribute,
@@ -7,6 +15,7 @@ import {
 import { createCategory } from "../services/category.service";
 import { loadSnapshot, type Snapshot } from "../services/collection.service";
 import { createItem } from "../services/item.service";
+import { createReport, getReports } from "../services/report.service";
 import { isHttpLink, resolveImageUrl } from "./images";
 
 interface BackupAttribute {
@@ -14,6 +23,7 @@ interface BackupAttribute {
   dataType: Attribute["dataType"];
   options: string[];
   featured: boolean;
+  unit: string;
 }
 
 interface BackupCategory {
@@ -31,37 +41,56 @@ interface BackupItem {
   values: Record<string, string>;
 }
 
+type BackupReport = Pick<ReportInput, "name" | "measure" | "favoritesOnly" | "showOnHome"> & {
+  attribute: string | null;
+  category: string | null;
+  filters: (Pick<AttributeFilter, "operator" | "value"> & { attribute: string })[];
+};
+
 export interface Backup {
   version: 1;
   attributes: BackupAttribute[];
   categories: BackupCategory[];
   items: BackupItem[];
+  reports: BackupReport[];
 }
 
 export interface ImportSummary {
   attributes: number;
   categories: number;
   items: number;
+  reports: number;
   skipped: number;
+  skippedReports: number;
   failed: number;
 }
 
 export async function buildBackup({ items, categories, attributes }: Snapshot): Promise<Backup> {
   const attributeNames = new Map(attributes.map((attribute) => [attribute.id, attribute.name]));
   const categoryNames = new Map(categories.map((category) => [category.id, category.name]));
-  const assignments = await Promise.all(
-    categories.map(async (category) => ({
-      category,
-      fields: await getCategoryAttributes(category.id),
-    }))
+  const [assignments, reports] = await Promise.all([
+    Promise.all(
+      categories.map(async (category) => ({
+        category,
+        fields: await getCategoryAttributes(category.id),
+      }))
+    ),
+    getReports(),
+  ]);
+  const assigned = new Map(
+    assignments.map(({ category, fields }) => [
+      category.id,
+      new Set(fields.map((field) => field.attributeId)),
+    ])
   );
   return {
     version: 1,
-    attributes: attributes.map(({ name, dataType, options, featured }) => ({
+    attributes: attributes.map(({ name, dataType, options, featured, unit }) => ({
       name,
       dataType,
       options,
       featured,
+      unit,
     })),
     categories: assignments.map(({ category, fields }) => ({
       name: category.name,
@@ -76,11 +105,27 @@ export async function buildBackup({ items, categories, attributes }: Snapshot): 
       images: item.images.map(resolveImageUrl),
       values: Object.fromEntries(
         item.values.flatMap((entry) => {
-          const name = attributeNames.get(entry.attributeId);
+          // One unassigned from the category would make the import reject the whole item.
+          const name = assigned.get(item.categoryId)?.has(entry.attributeId)
+            ? attributeNames.get(entry.attributeId)
+            : undefined;
           return name ? [[name, entry.value]] : [];
         })
       ),
     })),
+    // One pointing at something deleted can't be described by name, so it is left out.
+    reports: reports.flatMap((report) => {
+      const attribute = report.attributeId === null ? null : attributeNames.get(report.attributeId);
+      const category = report.categoryId === null ? null : categoryNames.get(report.categoryId);
+      const filters = report.filters.flatMap(({ attributeId, operator, value }) => {
+        const name = attributeNames.get(attributeId);
+        return name ? [{ attribute: name, operator, value }] : [];
+      });
+      if (attribute === undefined || category === undefined) return [];
+      if (filters.length < report.filters.length) return [];
+      const { name, measure, favoritesOnly, showOnHome } = report;
+      return [{ name, measure, favoritesOnly, showOnHome, attribute, category, filters }];
+    }),
   };
 }
 
@@ -150,6 +195,7 @@ export function parseBackup(raw: string): Backup | null {
       dataType,
       options: Array.isArray(entry.options) ? entry.options.map(text).filter(Boolean) : [],
       featured: entry.featured === true,
+      unit: text(entry.unit),
     });
   }
 
@@ -185,7 +231,28 @@ export function parseBackup(raw: string): Backup | null {
         : {},
     });
   }
-  return { version: 1, attributes, categories, items };
+  const reports: BackupReport[] = [];
+  for (const entry of Array.isArray(data.reports) ? data.reports : []) {
+    if (!isRecord(entry) || !text(entry.name)) continue;
+    const measure = REPORT_MEASURES.find((option) => option === entry.measure);
+    if (!measure) continue;
+    reports.push({
+      name: text(entry.name),
+      measure,
+      favoritesOnly: entry.favoritesOnly === true,
+      showOnHome: entry.showOnHome === true,
+      attribute: text(entry.attribute) || null,
+      category: text(entry.category) || null,
+      filters: (Array.isArray(entry.filters) ? entry.filters : []).flatMap((filter) => {
+        if (!isRecord(filter)) return [];
+        const operator = FILTER_OPERATORS.find((option) => option === filter.operator);
+        return operator && text(filter.attribute)
+          ? [{ attribute: text(filter.attribute), operator, value: text(filter.value) }]
+          : [];
+      }),
+    });
+  }
+  return { version: 1, attributes, categories, items, reports };
 }
 
 const CSV_FIXED_COLUMNS = 5;
@@ -268,6 +335,7 @@ function parseCsvBackup(raw: string): Backup | null {
       dataType: "text",
       options: [],
       featured: false,
+      unit: "",
     })),
     categories: [...categories].map(([name, used]) => ({
       name,
@@ -275,6 +343,7 @@ function parseCsvBackup(raw: string): Backup | null {
       attributes: [...used].map((attributeName) => ({ name: attributeName, required: false })),
     })),
     items,
+    reports: [],
   };
 }
 
@@ -283,7 +352,15 @@ export function parseImportFile(raw: string): Backup | null {
 }
 
 export async function importBackup(backup: Backup): Promise<ImportSummary> {
-  const summary: ImportSummary = { attributes: 0, categories: 0, items: 0, skipped: 0, failed: 0 };
+  const summary: ImportSummary = {
+    attributes: 0,
+    categories: 0,
+    items: 0,
+    reports: 0,
+    skipped: 0,
+    skippedReports: 0,
+    failed: 0,
+  };
   const snapshot = await loadSnapshot();
   const attributeIds = new Map(
     snapshot.attributes.map((attribute) => [attribute.name, attribute.id])
@@ -352,6 +429,33 @@ export async function importBackup(backup: Backup): Promise<ImportSummary> {
         }),
       });
       summary.items += 1;
+    } catch {
+      summary.failed += 1;
+    }
+  }
+
+  if (backup.reports.length === 0) return summary;
+  const reportNames = new Set(
+    (await getReports()).map((report) => report.name.toLocaleLowerCase())
+  );
+  for (const { attribute, category, filters, ...report } of backup.reports) {
+    if (reportNames.has(report.name.toLocaleLowerCase())) {
+      summary.skippedReports += 1;
+      continue;
+    }
+    const attributeId = attribute === null ? null : attributeIds.get(attribute);
+    const categoryId = category === null ? null : categoryIds.get(category);
+    const resolved = filters.flatMap(({ attribute: name, operator, value }) => {
+      const id = attributeIds.get(name);
+      return id === undefined ? [] : [{ attributeId: id, operator, value }];
+    });
+    if (attributeId === undefined || categoryId === undefined || resolved.length < filters.length) {
+      summary.failed += 1;
+      continue;
+    }
+    try {
+      await createReport({ ...report, attributeId, categoryId, filters: resolved });
+      summary.reports += 1;
     } catch {
       summary.failed += 1;
     }
