@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { ATTRIBUTE_DATA_TYPES, MAX_ATTRIBUTE_OPTIONS, type Attribute } from "shared";
+import { authUser } from "../auth.js";
 import { orConflict } from "../db.js";
 import {
   type AttributeFields,
@@ -110,28 +111,29 @@ async function checkStoredValuesFit(
 
 export class AttributeController {
   static async list(req: Request, res: Response) {
-    return res.status(200).json(await getAttributes());
+    return res.status(200).json(await getAttributes(authUser(res).id));
   }
 
   static async create(req: Request, res: Response) {
     const input = readAttributeInput(req.body);
-    const attribute = await orConflict(createAttribute(input), ...DUPLICATE_NAME);
+    const attribute = await orConflict(createAttribute(authUser(res).id, input), ...DUPLICATE_NAME);
     return res.status(201).json(attribute);
   }
 
   static async update(req: Request, res: Response) {
+    const userId = authUser(res).id;
     const id = readId(req.params.id, "id");
     const input = readAttributeInput(req.body);
-    const previous = await getAttributeById(id);
+    const previous = await getAttributeById(userId, id);
     if (!previous) throw notFound("attribute");
     await checkStoredValuesFit(id, previous, input);
-    const result = await orConflict(updateAttribute(id, input), ...DUPLICATE_NAME);
+    const result = await orConflict(updateAttribute(userId, id, input), ...DUPLICATE_NAME);
     if (result.affectedRows === 0) throw notFound("attribute");
     return res.status(200).json({ id, ...input });
   }
 
   static async destroy(req: Request, res: Response) {
-    const result = await deleteAttribute(readId(req.params.id, "id"));
+    const result = await deleteAttribute(authUser(res).id, readId(req.params.id, "id"));
     if (result.affectedRows === 0) throw notFound("attribute");
     return res.status(204).json();
   }

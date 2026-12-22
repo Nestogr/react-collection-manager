@@ -8,6 +8,7 @@ import { ItemEditorPage } from "./pages/ItemEditorPage";
 import { LoginPage } from "./pages/LoginPage";
 import { SetupPage } from "./pages/SetupPage";
 import { StatsPage } from "./pages/StatsPage";
+import { UsersPage } from "./pages/UsersPage";
 import { AuthProvider } from "./context/auth";
 import { useAuth } from "./context/authContext";
 import { ToastProvider } from "./context/toast";
@@ -30,6 +31,7 @@ function AuthGate() {
         <Route path={ROUTES.attributes} element={<AttributesPage />} />
         <Route path={ROUTES.stats} element={<StatsPage />} />
         <Route path={ROUTES.data} element={<DataPage />} />
+        {user.role === "admin" && <Route path={ROUTES.users} element={<UsersPage />} />}
       </Route>
     </Routes>
   );

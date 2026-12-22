@@ -42,7 +42,8 @@
     "collection": "Colección",
     "organize": "Organizar",
     "stats": "Resumen",
-    "data": "Importar y exportar"
+    "data": "Importar y exportar",
+    "users": "Usuarios"
   },
   "dataTypes": {
     "text": {
@@ -245,7 +246,11 @@
     "TOO_MANY_ATTEMPTS": "Demasiados intentos fallidos. Inténtalo de nuevo en unos minutos.",
     "SETUP_ALREADY_DONE": "El administrador ya existe. Recarga la página para iniciar sesión.",
     "USERNAME_LENGTH": "El usuario debe tener de {{min}} a {{max}} caracteres.",
-    "PASSWORD_LENGTH": "La contraseña debe tener de {{min}} a {{max}} caracteres."
+    "PASSWORD_LENGTH": "La contraseña debe tener de {{min}} a {{max}} caracteres.",
+    "FORBIDDEN": "Solo los administradores pueden hacer esto.",
+    "USER_NAME_TAKEN": "Ya existe un usuario con este nombre.",
+    "OWN_ROLE_LOCKED": "No puedes cambiar tu propio rol.",
+    "OWN_ACCOUNT_LOCKED": "No puedes eliminar tu propia cuenta."
   },
   "collection": {
     "title": "Colección",
@@ -407,5 +412,31 @@
     "signIn": "Entrar",
     "signingIn": "Entrando…",
     "signOut": "Cerrar sesión"
+  },
+  "users": {
+    "title": "Usuarios",
+    "description": "Quién puede iniciar sesión. Cada usuario tiene su propia colección privada; los administradores también gestionan las cuentas.",
+    "new": "Nuevo usuario",
+    "loading": "Cargando usuarios…",
+    "emptyTitle": "No hay usuarios",
+    "emptyDescription": "Crea una cuenta para alguien que llevará su propia colección.",
+    "emptyAction": "Crear un usuario",
+    "add": "Añadir usuario",
+    "loadError": "No se pudieron cargar los usuarios.",
+    "deleteError": "No se eliminó el usuario. Inténtalo de nuevo.",
+    "saveError": "No se guardó el usuario. Inténtalo de nuevo.",
+    "nameRequired": "Escribe un nombre de usuario.",
+    "nameTaken": "Otro usuario ya se llama \"{{name}}\". Elige un nombre distinto.",
+    "namePlaceholder": "alex",
+    "role": "Rol",
+    "roles": {
+      "admin": "Administrador",
+      "user": "Usuario"
+    },
+    "newPassword": "Nueva contraseña",
+    "passwordHint": "Déjala vacía para mantener la actual. Cambiarla cierra la sesión del usuario.",
+    "you": "(tú)",
+    "deleteMessage": "¿Eliminar «{{name}}»? Toda su colección (categorías, atributos y elementos) se elimina con la cuenta.",
+    "confirmDelete": "Eliminar usuario"
   }
 }

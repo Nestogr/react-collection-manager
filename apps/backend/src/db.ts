@@ -38,6 +38,9 @@ export async function withTransaction<T>(
   }
 }
 
+// Tables whose rows belong directly to a user (items and the rest hang from them).
+export const OWNED_TABLES = ["categories", "attributes"] as const;
+
 export function hasMysqlCode(error: unknown, code: string): boolean {
   return (error as { code?: unknown } | null)?.code === code;
 }

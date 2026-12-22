@@ -8,6 +8,7 @@ export const ROUTES = {
   attributes: "/attributes",
   stats: "/stats",
   data: "/data",
+  users: "/users",
 } as const;
 
 export function itemPath(id: number) {

@@ -1,4 +1,11 @@
-import { BOOLEAN_VALUES, type AttributeDataType } from "shared";
+import {
+  BOOLEAN_VALUES,
+  PASSWORD_MAX_LENGTH,
+  PASSWORD_MIN_LENGTH,
+  USERNAME_MAX_LENGTH,
+  USERNAME_MIN_LENGTH,
+  type AttributeDataType,
+} from "shared";
 
 export type ErrorParams = Record<string, string | number>;
 
@@ -25,6 +32,7 @@ const ENTITY_LABELS = {
   category: "Category",
   attribute: "Attribute",
   item: "Item",
+  user: "User",
   categoryAttribute: "Category-Attribute relation",
 } as const;
 
@@ -154,3 +162,26 @@ export function checkValueType(
     });
   }
 }
+
+function readBounded(value: unknown, what: string, min: number, max: number, code: string) {
+  const text = typeof value === "string" ? value : "";
+  if (text.length < min || text.length > max) {
+    throw new ValidationError(code, `The ${what} must have ${min} to ${max} characters.`, {
+      min,
+      max,
+    });
+  }
+  return text;
+}
+
+export const readUsername = (value: unknown) =>
+  readBounded(
+    typeof value === "string" ? value.trim() : value,
+    "username",
+    USERNAME_MIN_LENGTH,
+    USERNAME_MAX_LENGTH,
+    "USERNAME_LENGTH"
+  );
+
+export const readNewPassword = (value: unknown) =>
+  readBounded(value, "password", PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH, "PASSWORD_LENGTH");

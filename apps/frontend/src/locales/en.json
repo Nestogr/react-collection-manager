@@ -42,7 +42,8 @@
     "collection": "Collection",
     "organize": "Organize",
     "stats": "Overview",
-    "data": "Import & export"
+    "data": "Import & export",
+    "users": "Users"
   },
   "dataTypes": {
     "text": {
@@ -245,7 +246,11 @@
     "TOO_MANY_ATTEMPTS": "Too many failed attempts. Try again in a few minutes.",
     "SETUP_ALREADY_DONE": "The administrator already exists. Reload the page to sign in.",
     "USERNAME_LENGTH": "The username must have {{min}} to {{max}} characters.",
-    "PASSWORD_LENGTH": "The password must have {{min}} to {{max}} characters."
+    "PASSWORD_LENGTH": "The password must have {{min}} to {{max}} characters.",
+    "FORBIDDEN": "Only administrators can do this.",
+    "USER_NAME_TAKEN": "A user with this name already exists.",
+    "OWN_ROLE_LOCKED": "You can't change your own role.",
+    "OWN_ACCOUNT_LOCKED": "You can't delete your own account."
   },
   "collection": {
     "title": "Collection",
@@ -407,5 +412,31 @@
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "signOut": "Sign out"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Who can sign in. Each user has their own private collection; administrators also manage accounts.",
+    "new": "New user",
+    "loading": "Loading users…",
+    "emptyTitle": "No users",
+    "emptyDescription": "Create an account for someone who will keep their own collection.",
+    "emptyAction": "Create a user",
+    "add": "Add user",
+    "loadError": "The users couldn't be loaded.",
+    "deleteError": "The user wasn't deleted. Try again.",
+    "saveError": "The user wasn't saved. Try again.",
+    "nameRequired": "Enter a username.",
+    "nameTaken": "Another user is already called \"{{name}}\". Choose a different name.",
+    "namePlaceholder": "alex",
+    "role": "Role",
+    "roles": {
+      "admin": "Administrator",
+      "user": "User"
+    },
+    "newPassword": "New password",
+    "passwordHint": "Leave it empty to keep the current password. Changing it signs the user out.",
+    "you": "(you)",
+    "deleteMessage": "Delete “{{name}}”? Their whole collection (categories, attributes and items) is deleted with the account.",
+    "confirmDelete": "Delete user"
   }
 }

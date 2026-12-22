@@ -1,17 +1,41 @@
+CREATE TABLE IF NOT EXISTS users
+(
+    id            INT AUTO_INCREMENT PRIMARY KEY,
+    username      VARCHAR(50)            NOT NULL,
+    password_hash VARCHAR(255)           NOT NULL,
+    role          ENUM ('admin', 'user') NOT NULL DEFAULT 'user',
+    created_at    TIMESTAMP              NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    UNIQUE KEY unique_username (username)
+);
+
+CREATE TABLE IF NOT EXISTS sessions
+(
+    token_hash CHAR(64)  PRIMARY KEY,
+    user_id    INT       NOT NULL,
+    expires_at TIMESTAMP NOT NULL,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
+);
+
 CREATE TABLE IF NOT EXISTS categories
 (
     id          INT AUTO_INCREMENT PRIMARY KEY,
-    name        VARCHAR(100) NOT NULL UNIQUE,
-    description TEXT
+    user_id     INT          NULL,
+    name        VARCHAR(100) NOT NULL,
+    description TEXT,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    UNIQUE KEY unique_category_name (user_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS attributes
 (
     id        INT AUTO_INCREMENT PRIMARY KEY,
-    name      VARCHAR(100)                                                        NOT NULL UNIQUE,
+    user_id   INT                                                                 NULL,
+    name      VARCHAR(100)                                                        NOT NULL,
     data_type ENUM ('text', 'number', 'date', 'list', 'boolean', 'url') NOT NULL,
     options   TEXT,
-    featured  BOOLEAN                                                             NOT NULL DEFAULT FALSE
+    featured  BOOLEAN                                                             NOT NULL DEFAULT FALSE,
+    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+    UNIQUE KEY unique_attribute_name (user_id, name)
 );
 
 CREATE TABLE IF NOT EXISTS category_attributes
@@ -54,21 +78,4 @@ CREATE TABLE IF NOT EXISTS item_attribute_values
     FOREIGN KEY (item_id) REFERENCES items (id) ON DELETE CASCADE,
     FOREIGN KEY (attribute_id) REFERENCES attributes (id) ON DELETE CASCADE,
     UNIQUE KEY unique_item_attribute (item_id, attribute_id)
-);
-
-CREATE TABLE IF NOT EXISTS users
-(
-    id            INT AUTO_INCREMENT PRIMARY KEY,
-    username      VARCHAR(50)  NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    created_at    TIMESTAMP    NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    UNIQUE KEY unique_username (username)
-);
-
-CREATE TABLE IF NOT EXISTS sessions
-(
-    token_hash CHAR(64)  PRIMARY KEY,
-    user_id    INT       NOT NULL,
-    expires_at TIMESTAMP NOT NULL,
-    FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE
 );
