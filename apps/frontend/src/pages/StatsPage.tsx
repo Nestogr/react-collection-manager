@@ -2,6 +2,7 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { LoadingMessage } from "../components/LoadingMessage";
 import { PageHeader } from "../components/PageHeader";
+import { ReportsSection } from "../components/ReportsSection";
 import { RetryAlert } from "../components/RetryAlert";
 import { linkClass } from "../components/formStyles";
 import { useAsync } from "../hooks/useAsync";
@@ -54,6 +55,8 @@ export function StatsPage() {
           </div>
         ))}
       </dl>
+
+      <ReportsSection data={state.data} />
 
       <section aria-labelledby="by-category">
         <h2 id="by-category" className="mb-3 text-lg font-semibold text-ink">

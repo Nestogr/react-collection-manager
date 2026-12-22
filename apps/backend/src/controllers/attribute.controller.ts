@@ -1,5 +1,11 @@
 import type { Request, Response } from "express";
-import { ATTRIBUTE_DATA_TYPES, MAX_ATTRIBUTE_OPTIONS, type Attribute } from "shared";
+import {
+  ATTRIBUTE_DATA_TYPES,
+  MAX_ATTRIBUTE_OPTIONS,
+  MAX_ATTRIBUTE_UNIT_LENGTH,
+  type Attribute,
+} from "shared";
+import { authUser } from "../auth.js";
 import { orConflict } from "../db.js";
 import {
   type AttributeFields,
@@ -9,7 +15,11 @@ import {
   getAttributes,
   updateAttribute,
 } from "../models/attribute.model.js";
-import { getValuesByAttribute } from "../models/item-attribute-value.model.js";
+import {
+  deleteValues,
+  getHiddenValuesByAttribute,
+  getValuesByAttribute,
+} from "../models/item-attribute-value.model.js";
 import {
   checkValueType,
   HttpError,
@@ -19,6 +29,7 @@ import {
   readId,
   readName,
   readOneOf,
+  readOptionalText,
   ValidationError,
 } from "../validation.js";
 
@@ -78,7 +89,20 @@ function readAttributeInput(raw: unknown): AttributeFields {
     dataType,
     options,
     featured: readBoolean(body.featured, "featured", false),
+    unit:
+      dataType === "number"
+        ? (readOptionalText(body.unit, "unit", MAX_ATTRIBUTE_UNIT_LENGTH) ?? "")
+        : "",
   };
+}
+
+function fits(value: string, input: AttributeFields): boolean {
+  try {
+    checkValueType(value, input.dataType, input.name, input.options);
+    return true;
+  } catch {
+    return false;
+  }
 }
 
 async function checkStoredValuesFit(
@@ -90,14 +114,7 @@ async function checkStoredValuesFit(
     previous.dataType === input.dataType &&
     previous.options.join("\n") === input.options.join("\n");
   if (unchanged) return;
-  const misfits = (await getValuesByAttribute(id)).filter((value) => {
-    try {
-      checkValueType(value, input.dataType, input.name, input.options);
-      return false;
-    } catch {
-      return true;
-    }
-  });
+  const misfits = (await getValuesByAttribute(id)).filter((value) => !fits(value, input));
   if (misfits.length > 0) {
     throw new HttpError(
       409,
@@ -110,28 +127,34 @@ async function checkStoredValuesFit(
 
 export class AttributeController {
   static async list(req: Request, res: Response) {
-    return res.status(200).json(await getAttributes());
+    return res.status(200).json(await getAttributes(authUser(res).id));
   }
 
   static async create(req: Request, res: Response) {
     const input = readAttributeInput(req.body);
-    const attribute = await orConflict(createAttribute(input), ...DUPLICATE_NAME);
+    const attribute = await orConflict(createAttribute(authUser(res).id, input), ...DUPLICATE_NAME);
     return res.status(201).json(attribute);
   }
 
   static async update(req: Request, res: Response) {
+    const userId = authUser(res).id;
     const id = readId(req.params.id, "id");
     const input = readAttributeInput(req.body);
-    const previous = await getAttributeById(id);
+    const previous = await getAttributeById(userId, id);
     if (!previous) throw notFound("attribute");
     await checkStoredValuesFit(id, previous, input);
-    const result = await orConflict(updateAttribute(id, input), ...DUPLICATE_NAME);
+    const result = await orConflict(updateAttribute(userId, id, input), ...DUPLICATE_NAME);
     if (result.affectedRows === 0) throw notFound("attribute");
-    return res.status(200).json({ id, ...input });
+    // Hidden values can't be seen to be corrected, and would come back invalid if reassigned.
+    const stale = (await getHiddenValuesByAttribute(id)).filter(
+      ({ value }) => value !== "" && !fits(value, input)
+    );
+    await deleteValues(stale.map((entry) => entry.id));
+    return res.status(200).json({ id, ...input, categoryIds: previous.categoryIds });
   }
 
   static async destroy(req: Request, res: Response) {
-    const result = await deleteAttribute(readId(req.params.id, "id"));
+    const result = await deleteAttribute(authUser(res).id, readId(req.params.id, "id"));
     if (result.affectedRows === 0) throw notFound("attribute");
     return res.status(204).json();
   }

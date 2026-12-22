@@ -1,5 +1,6 @@
 import type { Request, Response } from "express";
 import { MAX_ITEM_IMAGES, type Item, type ItemValue } from "shared";
+import { authUser } from "../auth.js";
 import { orConflict } from "../db.js";
 import { checkItemAttributeValues } from "../item-attribute-rules.js";
 import { getCategoryById } from "../models/category.model.js";
@@ -141,7 +142,7 @@ async function discardUnusedUploads(req: Request, images: string[]) {
   );
 }
 
-async function readItemInput(req: Request, previous: Item | null) {
+async function readItemInput(req: Request, userId: number, previous: Item | null) {
   const body = readItemBody(req);
   const fields: ItemFields = {
     name: readName(body.name, 150),
@@ -151,7 +152,7 @@ async function readItemInput(req: Request, previous: Item | null) {
     favorite: readBoolean(body.favorite, "favorite", previous?.favorite ?? false),
   };
   const attributeValues = readAttributeValues(body.attributeValues);
-  if (!(await getCategoryById(fields.categoryId))) {
+  if (!(await getCategoryById(userId, fields.categoryId))) {
     throw new ValidationError("UNKNOWN_CATEGORY", "categoryId doesn't match any category.");
   }
   const saved = previous?.categoryId === fields.categoryId ? previous.values : [];
@@ -186,17 +187,17 @@ async function uniqueCopyName(name: string, categoryId: number): Promise<string>
 
 export class ItemController {
   static async list(req: Request, res: Response) {
-    return res.status(200).json(await getItems());
+    return res.status(200).json(await getItems(authUser(res).id));
   }
 
   static async show(req: Request, res: Response) {
-    const item = await getItemById(readId(req.params.id, "id"));
+    const item = await getItemById(authUser(res).id, readId(req.params.id, "id"));
     if (!item) throw notFound("item");
     return res.status(200).json(item);
   }
 
   static async create(req: Request, res: Response) {
-    const { fields, attributeValues } = await readItemInput(req, null);
+    const { fields, attributeValues } = await readItemInput(req, authUser(res).id, null);
     const id = await orConflict(createItem(fields, attributeValues), ...DUPLICATE_NAME);
     await discardUnusedUploads(req, fields.images);
     return res.status(201).json(savedItem(id, fields, attributeValues));
@@ -204,10 +205,14 @@ export class ItemController {
 
   static async update(req: Request, res: Response) {
     const id = readId(req.params.id, "id");
-    const previous = await getItemById(id);
+    const userId = authUser(res).id;
+    const previous = await getItemById(userId, id);
     if (!previous) throw notFound("item");
-    const { fields, attributeValues } = await readItemInput(req, previous);
-    const result = await orConflict(updateItem(id, fields, attributeValues), ...DUPLICATE_NAME);
+    const { fields, attributeValues } = await readItemInput(req, userId, previous);
+    const result = await orConflict(
+      updateItem(userId, id, fields, attributeValues),
+      ...DUPLICATE_NAME
+    );
     if (result.affectedRows === 0) throw notFound("item");
     await Promise.all([
       discardUnusedUploads(req, fields.images),
@@ -221,15 +226,17 @@ export class ItemController {
   static async setFavorite(req: Request, res: Response) {
     const id = readId(req.params.id, "id");
     const favorite = readBoolean(readBody(req.body).favorite, "favorite");
-    const result = await setItemFavorite(id, favorite);
+    const userId = authUser(res).id;
+    const result = await setItemFavorite(userId, id, favorite);
     if (result.affectedRows === 0) throw notFound("item");
-    const item = await getItemById(id);
+    const item = await getItemById(userId, id);
     if (!item) throw notFound("item");
     return res.status(200).json(item);
   }
 
   static async duplicate(req: Request, res: Response) {
-    const source = await getItemById(readId(req.params.id, "id"));
+    const userId = authUser(res).id;
+    const source = await getItemById(userId, readId(req.params.id, "id"));
     if (!source) throw notFound("item");
     const name = await uniqueCopyName(source.name, source.categoryId);
     const copies = await Promise.allSettled(source.images.map((image) => copyUploadedImage(image)));
@@ -247,7 +254,7 @@ export class ItemController {
     };
     try {
       const id = await orConflict(createItem(fields, source.values), ...DUPLICATE_NAME);
-      const copy = await getItemById(id);
+      const copy = await getItemById(userId, id);
       return res.status(201).json(copy ?? savedItem(id, fields, source.values));
     } catch (error) {
       await Promise.all(images.map((image) => removeUploadedImage(image)));
@@ -257,8 +264,9 @@ export class ItemController {
 
   static async destroy(req: Request, res: Response) {
     const id = readId(req.params.id, "id");
-    const item = await getItemById(id);
-    const result = await deleteItem(id);
+    const userId = authUser(res).id;
+    const item = await getItemById(userId, id);
+    const result = await deleteItem(userId, id);
     if (result.affectedRows === 0) throw notFound("item");
     await Promise.all((item?.images ?? []).map((image) => removeUploadedImage(image)));
     return res.status(204).json();

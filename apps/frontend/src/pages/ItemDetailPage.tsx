@@ -263,7 +263,12 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
                           {value}
                         </a>
                       ) : (
-                        formatAttributeValue(value, field.attributeDataType, i18n.language)
+                        formatAttributeValue(
+                          value,
+                          field.attributeDataType,
+                          i18n.language,
+                          field.attributeUnit
+                        )
                       )
                     ) : field.required ? (
                       <span className="text-warning">{t("items.requiredNoValue")}</span>

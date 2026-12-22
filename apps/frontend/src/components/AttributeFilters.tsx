@@ -1,12 +1,7 @@
 import { useId } from "react";
 import { Plus, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import type { Attribute } from "shared";
-import {
-  operatorsFor,
-  type AttributeFilter,
-  type FilterOperator,
-} from "../utils/collectionFilters";
+import { operatorsFor, type Attribute, type AttributeFilter, type FilterOperator } from "shared";
 import { buttonStyles } from "./buttonStyles";
 import { fieldClass } from "./formStyles";
 
@@ -15,6 +10,8 @@ interface AttributeFiltersProps {
   filters: AttributeFilter[];
   controlsId: string;
   onChange: (filters: AttributeFilter[]) => void;
+  maxFilters?: number;
+  maxValueLength?: number;
 }
 
 function defaultFilter(attribute: Attribute): AttributeFilter {
@@ -26,6 +23,8 @@ export function AttributeFilters({
   filters,
   controlsId,
   onChange,
+  maxFilters = Infinity,
+  maxValueLength,
 }: AttributeFiltersProps) {
   const { t } = useTranslation();
   const groupId = useId();
@@ -123,7 +122,9 @@ export function AttributeFilters({
                     : "text"
                 }
                 step={attribute.dataType === "number" ? "any" : undefined}
+                max={attribute.dataType === "date" ? "9999-12-31" : undefined}
                 value={filter.value}
+                maxLength={maxValueLength}
                 onChange={(event) => update(index, { ...filter, value: event.target.value })}
                 className={`${fieldClass} w-auto! min-w-40`}
               />
@@ -142,6 +143,7 @@ export function AttributeFilters({
       <div>
         <button
           type="button"
+          disabled={filters.length >= maxFilters}
           onClick={() => onChange([...filters, defaultFilter(attributes[0]!)])}
           className={buttonStyles.ghost}
         >

@@ -30,6 +30,7 @@ export function AttributeRow({ attribute, state }: AttributeRowProps) {
             dataType: attribute.dataType,
             options: attribute.options,
             featured: attribute.featured,
+            unit: attribute.unit,
           }}
           submitLabel={t("common.saveChanges")}
         />
@@ -40,6 +41,7 @@ export function AttributeRow({ attribute, state }: AttributeRowProps) {
         <span className="flex items-center gap-1.5">
           <TypeIcon size={14} aria-hidden="true" className="text-accent" />
           {t(dataType.labelKey)}
+          {attribute.unit && ` · ${attribute.unit}`}
         </span>
         {attribute.featured && (
           <span className="flex items-center gap-1.5">

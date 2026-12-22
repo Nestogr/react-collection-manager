@@ -42,7 +42,8 @@
     "collection": "Collection",
     "organize": "Organize",
     "stats": "Overview",
-    "data": "Import & export"
+    "data": "Import & export",
+    "users": "Users"
   },
   "dataTypes": {
     "text": {
@@ -133,7 +134,10 @@
     "tooManyOptions": "Use {{max}} options or fewer.",
     "featuredLabel": "Show on the collection cards and table",
     "featuredHint": "Its value appears under each item's name, so you can compare items at a glance.",
-    "featuredBadge": "Shown on cards"
+    "featuredBadge": "Shown on cards",
+    "unitLabel": "Currency or unit",
+    "unitPlaceholder": "€, seconds, kg…",
+    "unitHint": "Shown after the number, on items and in statistics."
   },
   "items": {
     "new": "New item",
@@ -245,7 +249,13 @@
     "TOO_MANY_ATTEMPTS": "Too many failed attempts. Try again in a few minutes.",
     "SETUP_ALREADY_DONE": "The administrator already exists. Reload the page to sign in.",
     "USERNAME_LENGTH": "The username must have {{min}} to {{max}} characters.",
-    "PASSWORD_LENGTH": "The password must have {{min}} to {{max}} characters."
+    "PASSWORD_LENGTH": "The password must have {{min}} to {{max}} characters.",
+    "FORBIDDEN": "Only administrators can do this.",
+    "USER_NAME_TAKEN": "A user with this name already exists.",
+    "OWN_ROLE_LOCKED": "You can't change your own role.",
+    "OWN_ACCOUNT_LOCKED": "You can't delete your own account.",
+    "REPORT_NAME_TAKEN": "A statistic with this name already exists.",
+    "REPORT_ATTRIBUTE_TYPE": "That calculation doesn't work with this type of attribute."
   },
   "collection": {
     "title": "Collection",
@@ -360,7 +370,7 @@
     "title": "Import & export",
     "description": "Back up your collection or bring one in from a file.",
     "exportTitle": "Export",
-    "exportDescription": "JSON keeps categories, attributes and items so you can import them again. CSV is a flat table for spreadsheets. Uploaded images are exported as links to this server, not as files.",
+    "exportDescription": "JSON keeps categories, attributes and items so you can import them again. CSV is a flat table for spreadsheets. Uploaded images are exported as links to this server, not as files. The JSON also keeps your statistics.",
     "exportJson": "Export JSON",
     "exportCsv": "Export CSV",
     "importTitle": "Import",
@@ -386,7 +396,11 @@
       "description": "Description",
       "favorite": "Favorite",
       "images": "Images"
-    }
+    },
+    "summaryReports_one": "{{count}} statistic created",
+    "summaryReports_other": "{{count}} statistics created",
+    "summarySkippedReports_one": "{{count}} statistic skipped because it already exists",
+    "summarySkippedReports_other": "{{count}} statistics skipped because they already exist"
   },
   "auth": {
     "loading": "Loading…",
@@ -407,5 +421,74 @@
     "signIn": "Sign in",
     "signingIn": "Signing in…",
     "signOut": "Sign out"
+  },
+  "users": {
+    "title": "Users",
+    "description": "Who can sign in. Each user has their own private collection; administrators also manage accounts.",
+    "new": "New user",
+    "loading": "Loading users…",
+    "emptyTitle": "No users",
+    "emptyDescription": "Create an account for someone who will keep their own collection.",
+    "emptyAction": "Create a user",
+    "add": "Add user",
+    "loadError": "The users couldn't be loaded.",
+    "deleteError": "The user wasn't deleted. Try again.",
+    "saveError": "The user wasn't saved. Try again.",
+    "nameRequired": "Enter a username.",
+    "nameTaken": "Another user is already called \"{{name}}\". Choose a different name.",
+    "namePlaceholder": "alex",
+    "role": "Role",
+    "roles": {
+      "admin": "Administrator",
+      "user": "User"
+    },
+    "newPassword": "New password",
+    "passwordHint": "Leave it empty to keep the current password. Changing it signs the user out.",
+    "you": "(you)",
+    "deleteMessage": "Delete “{{name}}”? Their whole collection (categories, attributes and items) is deleted with the account.",
+    "confirmDelete": "Delete user"
+  },
+  "reports": {
+    "title": "My statistics",
+    "new": "New statistic",
+    "add": "Save statistic",
+    "loading": "Loading your statistics…",
+    "loadError": "Couldn't load your statistics.",
+    "emptyTitle": "Build your own statistics",
+    "emptyDescription": "For example, what your collection is worth by adding up each item's price, or how many you have from before a given year.",
+    "emptyAction": "Create the first one",
+    "saveError": "The statistic wasn't saved. Try again.",
+    "deleteError": "The statistic wasn't deleted. Try again.",
+    "nameRequired": "Give the statistic a name.",
+    "nameTaken": "Another statistic is already called \"{{name}}\". Choose a different name.",
+    "namePlaceholder": "What my collection is worth",
+    "measure": "What to calculate",
+    "measures": {
+      "count": "Count items",
+      "sum": "Sum",
+      "avg": "Average",
+      "min": "Minimum",
+      "max": "Maximum"
+    },
+    "attribute": "Of the attribute",
+    "noAttribute": {
+      "sum": "You need a Number attribute in the chosen category to add up.",
+      "avg": "You need a Number attribute in the chosen category to average.",
+      "min": "You need a Number or Date attribute in the chosen category.",
+      "max": "You need a Number or Date attribute in the chosen category."
+    },
+    "conditions": "Conditions",
+    "favoritesOnly": "Favorites only",
+    "preview": "Result",
+    "coverage_one": "{{withValue}} of {{count}} item has a value",
+    "coverage_other": "{{withValue}} of {{count}} items have a value",
+    "filterCount_one": "{{count}} filter",
+    "filterCount_other": "{{count}} filters",
+    "broken": "It uses a category or attribute that was deleted, changed type or is no longer in the category. Edit or delete it.",
+    "deleteMessage": "Delete \"{{name}}\"? Your items aren't changed.",
+    "confirmDelete": "Delete statistic",
+    "brokenEditing": "Part of what it used no longer exists and was removed or replaced. Check the calculation, category and conditions before saving.",
+    "showOnHome": "Show on the collection (home screen)",
+    "onHome": "On the collection"
   }
 }

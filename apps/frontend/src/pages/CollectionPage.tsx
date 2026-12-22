@@ -10,11 +10,12 @@ import {
   Search,
   Table,
 } from "lucide-react";
-import type { Item } from "shared";
+import type { AttributeFilter, Item, Report } from "shared";
 import { AttributeFilters } from "../components/AttributeFilters";
 import { BulkBar } from "../components/BulkBar";
 import { buttonStyles } from "../components/buttonStyles";
 import { EmptyState } from "../components/EmptyState";
+import { HomeReports } from "../components/HomeReports";
 import { fieldClass, labelClass } from "../components/formStyles";
 import { ItemCard } from "../components/ItemCard";
 import { ItemsTable } from "../components/ItemsTable";
@@ -28,6 +29,7 @@ import { getApiErrorMessage } from "../services/apiClient";
 import { getCategoryAttributes } from "../services/category-attribute.service";
 import { loadSnapshot, type Snapshot } from "../services/collection.service";
 import { deleteItem, setItemFavorite, updateItem } from "../services/item.service";
+import { getReports } from "../services/report.service";
 import {
   FILTER_PARAM,
   matchesFilters,
@@ -38,7 +40,6 @@ import {
   parseView,
   serializeFilter,
   sortItems,
-  type AttributeFilter,
 } from "../utils/collectionFilters";
 import { rememberCollectionView } from "../utils/collectionSession";
 import { findCategoryParam, newItemPath } from "../utils/routes";
@@ -47,9 +48,20 @@ const PAGE_SIZE = 48;
 const QUERY_DELAY_MS = 250;
 const KEPT_PARAMS = ["sort", "dir", "view"];
 
+interface CollectionData extends Snapshot {
+  /** null when they couldn't be loaded, which mustn't keep the collection from showing. */
+  reports: Report[] | null;
+}
+
+// Loaded together so the statistics don't push the collection down after it appears.
+async function loadCollection(): Promise<CollectionData> {
+  const [snapshot, reports] = await Promise.all([loadSnapshot(), getReports().catch(() => null)]);
+  return { ...snapshot, reports };
+}
+
 export function CollectionPage() {
   const { t } = useTranslation();
-  const { state, retry } = useAsync("collection", loadSnapshot, t("collection.loadError"));
+  const { state, retry } = useAsync("collection", loadCollection, t("collection.loadError"));
   const [searchParams] = useSearchParams();
   const data = state.status === "ready" ? state.data : null;
   const categoryId = data ? findCategoryParam(searchParams, data.categories) : null;
@@ -75,7 +87,7 @@ export function CollectionPage() {
 }
 
 interface CollectionContentProps {
-  state: AsyncState<Snapshot>;
+  state: AsyncState<CollectionData>;
   retry: () => void;
   categoryId: number | null;
 }
@@ -102,7 +114,7 @@ function CollectionContent({ state, retry, categoryId }: CollectionContentProps)
   return <CollectionGrid {...state.data} categoryId={categoryId} onChanged={retry} />;
 }
 
-interface CollectionGridProps extends Snapshot {
+interface CollectionGridProps extends CollectionData {
   categoryId: number | null;
   onChanged: () => void;
 }
@@ -111,6 +123,7 @@ function CollectionGrid({
   items: loadedItems,
   categories,
   attributes,
+  reports,
   categoryId,
   onChanged,
 }: CollectionGridProps) {
@@ -123,6 +136,7 @@ function CollectionGrid({
   const [selecting, setSelecting] = useState(false);
   const [selectedIds, setSelectedIds] = useState(() => new Set<number>());
   const [isWorking, setIsWorking] = useState(false);
+  const [retriedReports, setRetriedReports] = useState<Report[] | null>(null);
   const searchId = useId();
   const categoryFilterId = useId();
   const sortId = useId();
@@ -183,6 +197,11 @@ function CollectionGrid({
     attributes,
     categoryNames,
   ]);
+  const snapshot = useMemo(
+    () => ({ items, categories, attributes }),
+    [items, categories, attributes]
+  );
+  const homeReports = retriedReports ?? reports;
   const shownItems = visibleItems.slice(0, limit);
   const search = searchParams.toString();
   const visibleKey = visibleItems.map((item) => item.id).join(",");
@@ -254,6 +273,14 @@ function CollectionGrid({
         if (!KEPT_PARAMS.includes(name)) next.delete(name);
       }
     });
+  }
+
+  async function retryReports() {
+    try {
+      setRetriedReports(await getReports());
+    } catch {
+      // The alert stays, ready for another try.
+    }
   }
 
   async function toggleFavorite(item: Item) {
@@ -335,6 +362,12 @@ function CollectionGrid({
 
   return (
     <>
+      {homeReports ? (
+        <HomeReports reports={homeReports} data={snapshot} />
+      ) : (
+        <RetryAlert message={t("reports.loadError")} onRetry={() => void retryReports()} />
+      )}
+
       <div className="mb-4 flex flex-wrap items-end gap-3">
         <div className="flex min-w-48 flex-1 flex-col gap-1.5">
           <label htmlFor={searchId} className={labelClass}>

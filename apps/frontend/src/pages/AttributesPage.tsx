@@ -20,6 +20,7 @@ const REQUESTS: ListRequests<Attribute, AttributeFormValues> = {
     attribute.name === values.name &&
     attribute.dataType === values.dataType &&
     attribute.featured === values.featured &&
+    attribute.unit === values.unit &&
     attribute.options.join("\n") === values.options.join("\n"),
 };
 

@@ -1,11 +1,5 @@
 import type { Request, Response } from "express";
-import {
-  PASSWORD_MAX_LENGTH,
-  PASSWORD_MIN_LENGTH,
-  USERNAME_MAX_LENGTH,
-  USERNAME_MIN_LENGTH,
-  type AuthStatus,
-} from "shared";
+import type { AuthStatus } from "shared";
 import {
   currentUser,
   endSession,
@@ -15,30 +9,7 @@ import {
   verifyPassword,
 } from "../auth.js";
 import { createFirstUser, getCredentials, hasUsers } from "../models/user.model.js";
-import { HttpError, readBody, ValidationError } from "../validation.js";
-
-function readBounded(value: unknown, what: string, min: number, max: number, code: string) {
-  const text = typeof value === "string" ? value : "";
-  if (text.length < min || text.length > max) {
-    throw new ValidationError(code, `The ${what} must have ${min} to ${max} characters.`, {
-      min,
-      max,
-    });
-  }
-  return text;
-}
-
-const readUsername = (value: unknown) =>
-  readBounded(
-    typeof value === "string" ? value.trim() : value,
-    "username",
-    USERNAME_MIN_LENGTH,
-    USERNAME_MAX_LENGTH,
-    "USERNAME_LENGTH"
-  );
-
-const readNewPassword = (value: unknown) =>
-  readBounded(value, "password", PASSWORD_MIN_LENGTH, PASSWORD_MAX_LENGTH, "PASSWORD_LENGTH");
+import { HttpError, readBody, readNewPassword, readUsername } from "../validation.js";
 
 export class AuthController {
   static async status(req: Request, res: Response) {
@@ -74,7 +45,9 @@ export class AuthController {
     }
     loginThrottle.reset(req);
     await startSession(res, credentials.id);
-    return res.status(200).json({ id: credentials.id, username: credentials.username });
+    return res
+      .status(200)
+      .json({ id: credentials.id, username: credentials.username, role: credentials.role });
   }
 
   static async logout(req: Request, res: Response) {

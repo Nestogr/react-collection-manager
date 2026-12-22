@@ -150,6 +150,12 @@ export function DataPage() {
                 <li>{t("data.summaryItems", { count: summary.items })}</li>
                 <li>{t("data.summaryCategories", { count: summary.categories })}</li>
                 <li>{t("data.summaryAttributes", { count: summary.attributes })}</li>
+                {summary.reports > 0 && (
+                  <li>{t("data.summaryReports", { count: summary.reports })}</li>
+                )}
+                {summary.skippedReports > 0 && (
+                  <li>{t("data.summarySkippedReports", { count: summary.skippedReports })}</li>
+                )}
                 {summary.skipped > 0 && (
                   <li>{t("data.summarySkipped", { count: summary.skipped })}</li>
                 )}

@@ -11,10 +11,11 @@ export interface EntityFormProps<V> extends FormHandlers<V> {
   submitLabel: string;
 }
 
-export type EntityCopyKey = "categories" | "attributes" | "items";
+export type EntityCopyKey = "categories" | "attributes" | "items" | "users" | "reports";
 
 interface EntityFormBaseProps {
   copyKey: EntityCopyKey;
+  nameLabel?: string;
   initialName: string | undefined;
   namePlaceholder: string;
   submitLabel: string;
@@ -32,6 +33,7 @@ const NAME_MAX_LENGTH = 100;
 
 export function EntityForm({
   copyKey,
+  nameLabel,
   initialName,
   namePlaceholder,
   submitLabel,
@@ -99,7 +101,7 @@ export function EntityForm({
       noValidate
       className="flex flex-col gap-5"
     >
-      <Field id={nameId} label={t("common.name")} error={nameError}>
+      <Field id={nameId} label={nameLabel ?? t("common.name")} error={nameError}>
         <input
           ref={nameRef}
           id={nameId}

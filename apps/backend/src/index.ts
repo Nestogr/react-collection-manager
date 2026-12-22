@@ -4,13 +4,15 @@ import { fileURLToPath } from "node:url";
 import express from "express";
 import dotenv from "dotenv";
 import { pool } from "./db.js";
-import { requireAuth } from "./auth.js";
+import { requireAdmin, requireAuth } from "./auth.js";
 import authRoutes from "./routes/auth.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import categoryAttributeRoutes from "./routes/category-attribute.routes.js";
 import itemRoutes from "./routes/item.routes.js";
 import itemAttributeValueRoutes from "./routes/item-attribute-value.routes.js";
 import attributeRoutes from "./routes/attribute.routes.js";
+import userRoutes from "./routes/user.routes.js";
+import reportRoutes from "./routes/report.routes.js";
 import { handleErrors } from "./middleware/error-handler.js";
 import { deleteExpiredSessions, hasUsers } from "./models/user.model.js";
 import { runMigrations } from "./database/migrations.js";
@@ -36,6 +38,8 @@ app.use("/api/categories", categoryAttributeRoutes);
 app.use("/api/items", itemRoutes);
 app.use("/api/items", itemAttributeValueRoutes);
 app.use("/api/attributes", attributeRoutes);
+app.use("/api/reports", reportRoutes);
+app.use("/api/users", requireAdmin, userRoutes);
 
 app.get("/health", async (req, res) => {
   try {

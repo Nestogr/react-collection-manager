@@ -77,6 +77,17 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
   next();
 }
 
+export function authUser(res: Response): AuthUser {
+  return res.locals.user as AuthUser;
+}
+
+export function requireAdmin(req: Request, res: Response, next: NextFunction) {
+  if (authUser(res).role !== "admin") {
+    throw new HttpError(403, "FORBIDDEN", "Only administrators can do this.");
+  }
+  next();
+}
+
 const MAX_ATTEMPTS = 10;
 const ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 const MAX_TRACKED_CLIENTS = 1000;

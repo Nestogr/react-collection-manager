@@ -2,6 +2,8 @@
 
 Catalogue and browse a personal collection: categories, custom attributes, items with images, filters, import/export. Sign-in is required; the first time, the app asks you to create the administrator account.
 
+Several people can use one installation: the administrator creates accounts from the **Users** page, and every user has their own private categories, attributes and items. Upgrading from a single-user version needs no manual step: on the first start the database is migrated and all existing data becomes the administrator's (back up first).
+
 ## Run it with Docker
 
 Requirements: Docker with Compose v2 (Docker Desktop on Windows).

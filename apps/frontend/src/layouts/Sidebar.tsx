@@ -7,6 +7,7 @@ import {
   Languages,
   ListChecks,
   LogOut,
+  Users,
   type LucideIcon,
   Palette,
   X,
@@ -155,6 +156,14 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
           label={t("nav.data")}
           onNavigate={onNavigate}
         />
+        {user?.role === "admin" && (
+          <SidebarNavLink
+            to={ROUTES.users}
+            icon={Users}
+            label={t("nav.users")}
+            onNavigate={onNavigate}
+          />
+        )}
       </ul>
 
       <div className="mt-auto flex flex-col gap-1.5 px-2 pt-8">
