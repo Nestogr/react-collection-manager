@@ -32,6 +32,7 @@ function AuthGate() {
         <Route path={ROUTES.stats} element={<StatsPage />} />
         <Route path={ROUTES.data} element={<DataPage />} />
         {user.role === "admin" && <Route path={ROUTES.users} element={<UsersPage />} />}
+        <Route path="*" element={<Navigate to={ROUTES.collection} replace />} />
       </Route>
     </Routes>
   );
