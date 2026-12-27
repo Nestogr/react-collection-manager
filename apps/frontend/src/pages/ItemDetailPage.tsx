@@ -22,7 +22,7 @@ import { getItemAttributeValueMap } from "../services/item-attribute-value.servi
 import { deleteItem, duplicateItem, getItemById, setItemFavorite } from "../services/item.service";
 import { formatAttributeValue } from "../utils/attributeValues";
 import { isHttpLink } from "../utils/images";
-import { collectionBackPath, collectionNeighbours } from "../utils/collectionSession";
+import { collectionBack, collectionNeighbours } from "../utils/collectionSession";
 import { itemEditPath, itemPath, parseId, ROUTES } from "../utils/routes";
 
 interface ItemPageData {
@@ -92,7 +92,7 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
     try {
       await deleteItem(item.id);
       notify(t("common.deleted", { name: item.name }));
-      void navigate(collectionBackPath());
+      void navigate(collectionBack().to);
     } catch (error) {
       setDeleteError(getApiErrorMessage(error, t("items.deleteError")));
     } finally {
@@ -127,6 +127,7 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
   }
 
   const { previous, next } = collectionNeighbours(item.id);
+  const back = collectionBack();
 
   return (
     <article className="flex flex-col gap-8">
@@ -134,9 +135,9 @@ function ItemDetail({ data: { item, category, fields, values } }: { data: ItemPa
         aria-label={t("collection.itemNav")}
         className="flex flex-wrap items-center justify-between gap-2"
       >
-        <Link to={collectionBackPath()} className={`${buttonStyles.ghost} -ml-2.5`}>
+        <Link to={back.to} className={`${buttonStyles.ghost} -ml-2.5`}>
           <ChevronLeft size={16} aria-hidden="true" />
-          {t("collection.back")}
+          {t(back.labelKey)}
         </Link>
         <div className="flex gap-1">
           {previous !== null ? (

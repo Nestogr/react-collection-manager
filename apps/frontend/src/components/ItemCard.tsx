@@ -1,12 +1,12 @@
 import { Link } from "react-router";
-import { Folder, Package } from "lucide-react";
+import { Folder } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Attribute, Item } from "shared";
 import { displayValue } from "../utils/attributeValues";
-import { resolveImageUrl } from "../utils/images";
 import { itemPath } from "../utils/routes";
 import { focusRing } from "./buttonStyles";
 import { FavoriteButton } from "./FavoriteButton";
+import { ItemImage } from "./ItemImage";
 import { MissingRequiredWarning } from "./MissingRequiredWarning";
 
 interface ItemCardProps {
@@ -29,7 +29,6 @@ export function ItemCard({
   onToggleFavorite,
 }: ItemCardProps) {
   const { t, i18n } = useTranslation();
-  const cover = item.images[0];
   const details = featuredAttributes.flatMap((attribute) => {
     const text = displayValue(item, attribute, i18n.language);
     return text === undefined ? [] : [{ id: attribute.id, name: attribute.name, text }];
@@ -52,19 +51,7 @@ export function ItemCard({
         className={`flex flex-1 flex-col ${focusRing}`}
       >
         <div className="aspect-square border-b border-rule bg-slate-50">
-          {cover ? (
-            <img
-              src={resolveImageUrl(cover)}
-              alt=""
-              loading="lazy"
-              decoding="async"
-              className="size-full object-cover"
-            />
-          ) : (
-            <div className="flex size-full items-center justify-center text-slate-300">
-              <Package size={40} strokeWidth={1.5} aria-hidden="true" />
-            </div>
-          )}
+          <ItemImage image={item.images[0]} />
         </div>
         <div className="flex flex-1 flex-col gap-1 p-3">
           <span className="line-clamp-2 font-medium break-words text-ink group-hover:text-accent">

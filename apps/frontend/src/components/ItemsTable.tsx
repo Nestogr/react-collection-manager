@@ -1,12 +1,11 @@
 import { Link } from "react-router";
-import { Package } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Attribute, Item } from "shared";
 import { displayValue } from "../utils/attributeValues";
-import { resolveImageUrl } from "../utils/images";
 import { itemPath } from "../utils/routes";
 import { linkClass } from "./formStyles";
 import { FavoriteButton } from "./FavoriteButton";
+import { ItemImage } from "./ItemImage";
 import { MissingRequiredWarning } from "./MissingRequiredWarning";
 
 interface ItemsTableProps {
@@ -57,7 +56,6 @@ export function ItemsTable({
         </thead>
         <tbody className="divide-y divide-rule bg-white">
           {items.map((item) => {
-            const cover = item.images[0];
             return (
               <tr key={item.id} className={selectedIds.has(item.id) ? "bg-slate-50" : undefined}>
                 {selecting && (
@@ -73,18 +71,7 @@ export function ItemsTable({
                 )}
                 <td className="px-3 py-2">
                   <div className="flex items-center gap-3">
-                    {cover ? (
-                      <img
-                        src={resolveImageUrl(cover)}
-                        alt=""
-                        loading="lazy"
-                        className="size-10 shrink-0 rounded border border-rule object-cover"
-                      />
-                    ) : (
-                      <span className="flex size-10 shrink-0 items-center justify-center rounded border border-rule bg-slate-50 text-slate-300">
-                        <Package size={18} aria-hidden="true" />
-                      </span>
-                    )}
+                    <ItemImage image={item.images[0]} thumbnail />
                     <div className="min-w-0">
                       <Link to={itemPath(item.id)} className={`${linkClass} break-words`}>
                         {item.name}

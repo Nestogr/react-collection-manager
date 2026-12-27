@@ -1,4 +1,4 @@
-import { Star } from "lucide-react";
+import { ListTodo, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Attribute } from "shared";
 import type { RowState } from "../hooks/useEditableList";
@@ -31,6 +31,7 @@ export function AttributeRow({ attribute, state }: AttributeRowProps) {
             options: attribute.options,
             featured: attribute.featured,
             unit: attribute.unit,
+            backlog: attribute.backlog,
           }}
           submitLabel={t("common.saveChanges")}
         />
@@ -47,6 +48,12 @@ export function AttributeRow({ attribute, state }: AttributeRowProps) {
           <span className="flex items-center gap-1.5">
             <Star size={14} aria-hidden="true" className="text-accent" />
             {t("attributes.featuredBadge")}
+          </span>
+        )}
+        {attribute.backlog && (
+          <span className="flex items-center gap-1.5">
+            <ListTodo size={14} aria-hidden="true" className="text-accent" />
+            {t("attributes.backlogBadge")}
           </span>
         )}
       </p>

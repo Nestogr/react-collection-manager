@@ -1,5 +1,6 @@
 import { Navigate, Routes, Route } from "react-router";
 import { AttributesPage } from "./pages/AttributesPage";
+import { BacklogPage } from "./pages/BacklogPage";
 import { CategoriesPage } from "./pages/CategoriesPage";
 import { CollectionPage } from "./pages/CollectionPage";
 import { DataPage } from "./pages/DataPage";
@@ -27,6 +28,7 @@ function AuthGate() {
         <Route path={ROUTES.newItem} element={<ItemEditorPage />} />
         <Route path={ROUTES.item} element={<ItemDetailPage />} />
         <Route path={ROUTES.editItem} element={<ItemEditorPage />} />
+        <Route path={ROUTES.backlog} element={<BacklogPage />} />
         <Route path={ROUTES.categories} element={<CategoriesPage />} />
         <Route path={ROUTES.attributes} element={<AttributesPage />} />
         <Route path={ROUTES.stats} element={<StatsPage />} />

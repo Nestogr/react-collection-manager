@@ -43,7 +43,8 @@
     "organize": "Organize",
     "stats": "Overview",
     "data": "Import & export",
-    "users": "Users"
+    "users": "Users",
+    "backlog": "Backlog"
   },
   "dataTypes": {
     "text": {
@@ -137,7 +138,10 @@
     "featuredBadge": "Shown on cards",
     "unitLabel": "Currency or unit",
     "unitPlaceholder": "€, seconds, kg…",
-    "unitHint": "Shown after the number, on items and in statistics."
+    "unitHint": "Shown after the number, on items and in statistics.",
+    "backlogLabel": "Include in the Backlog",
+    "backlogHint": "Track in the Backlog tab which items have it checked and which don't.",
+    "backlogBadge": "In the Backlog"
   },
   "items": {
     "new": "New item",
@@ -255,7 +259,8 @@
     "OWN_ROLE_LOCKED": "You can't change your own role.",
     "OWN_ACCOUNT_LOCKED": "You can't delete your own account.",
     "REPORT_NAME_TAKEN": "A statistic with this name already exists.",
-    "REPORT_ATTRIBUTE_TYPE": "That calculation doesn't work with this type of attribute."
+    "REPORT_ATTRIBUTE_TYPE": "That calculation doesn't work with this type of attribute.",
+    "ATTRIBUTE_NOT_IN_BACKLOG": "This attribute isn't tracked in the Backlog for this item."
   },
   "collection": {
     "title": "Collection",
@@ -490,5 +495,34 @@
     "brokenEditing": "Part of what it used no longer exists and was removed or replaced. Check the calculation, category and conditions before saving.",
     "showOnHome": "Show on the collection (home screen)",
     "onHome": "On the collection"
+  },
+  "backlog": {
+    "title": "Backlog",
+    "description": "What you've completed and what's left, by category and attribute.",
+    "loading": "Loading the backlog…",
+    "loadError": "The backlog couldn't be loaded.",
+    "attribute": "Attribute",
+    "show": "Show",
+    "filters": {
+      "all": "All",
+      "pending": "Pending",
+      "done": "Done"
+    },
+    "progress": "{{done}} of {{total}} done",
+    "percent": "{{percent}}%",
+    "done": "{{attribute}}: Yes",
+    "pending": "{{attribute}}: No",
+    "toggle": "{{attribute}}: {{name}}",
+    "saveError": "The change couldn't be saved.",
+    "noAttributesTitle": "Nothing in the Backlog yet",
+    "noAttributesDescription": "Turn on “Include in the Backlog” on a Yes / No attribute, such as “Read”.",
+    "goToAttributes": "Go to Attributes",
+    "unassignedTitle": "No category uses those attributes",
+    "unassignedDescription": "Assign an attribute that is in the Backlog to a category.",
+    "goToCategories": "Go to Categories",
+    "noItems": "This category has no items yet.",
+    "allDone": "Nothing left pending.",
+    "noneDone": "You haven't completed any yet.",
+    "back": "Back to the Backlog"
   }
 }

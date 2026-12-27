@@ -6,6 +6,7 @@ export const ROUTES = {
   editItem: "/items/:id/edit",
   categories: "/categories",
   attributes: "/attributes",
+  backlog: "/backlog",
   stats: "/stats",
   data: "/data",
   users: "/users",

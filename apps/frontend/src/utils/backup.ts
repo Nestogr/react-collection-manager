@@ -24,6 +24,7 @@ interface BackupAttribute {
   options: string[];
   featured: boolean;
   unit: string;
+  backlog: boolean;
 }
 
 interface BackupCategory {
@@ -85,12 +86,13 @@ export async function buildBackup({ items, categories, attributes }: Snapshot): 
   );
   return {
     version: 1,
-    attributes: attributes.map(({ name, dataType, options, featured, unit }) => ({
+    attributes: attributes.map(({ name, dataType, options, featured, unit, backlog }) => ({
       name,
       dataType,
       options,
       featured,
       unit,
+      backlog,
     })),
     categories: assignments.map(({ category, fields }) => ({
       name: category.name,
@@ -196,6 +198,7 @@ export function parseBackup(raw: string): Backup | null {
       options: Array.isArray(entry.options) ? entry.options.map(text).filter(Boolean) : [],
       featured: entry.featured === true,
       unit: text(entry.unit),
+      backlog: entry.backlog === true,
     });
   }
 
@@ -336,6 +339,7 @@ function parseCsvBackup(raw: string): Backup | null {
       options: [],
       featured: false,
       unit: "",
+      backlog: false,
     })),
     categories: [...categories].map(([name, used]) => ({
       name,

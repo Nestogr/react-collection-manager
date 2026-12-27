@@ -8,6 +8,7 @@ export interface AttributeFields {
   options: string[];
   featured: boolean;
   unit: string;
+  backlog: boolean;
 }
 
 export function parseOptions(raw: unknown): string[] {
@@ -28,6 +29,7 @@ function mapAttribute(row: RowDataPacket): Attribute {
     options: parseOptions(row.options),
     featured: Boolean(row.featured),
     unit: row.unit ?? "",
+    backlog: Boolean(row.backlog),
     categoryIds:
       typeof row.category_ids === "string"
         ? JSON.parse(row.category_ids)
@@ -63,7 +65,7 @@ export async function getAttributeById(userId: number, id: number): Promise<Attr
 
 export async function createAttribute(userId: number, fields: AttributeFields): Promise<Attribute> {
   const [result] = await pool.query<ResultSetHeader>(
-    "INSERT INTO attributes (user_id, name, data_type, options, featured, unit) VALUES (?, ?, ?, ?, ?, ?)",
+    "INSERT INTO attributes (user_id, name, data_type, options, featured, unit, backlog) VALUES (?, ?, ?, ?, ?, ?, ?)",
     [
       userId,
       fields.name,
@@ -71,6 +73,7 @@ export async function createAttribute(userId: number, fields: AttributeFields): 
       storedOptions(fields),
       fields.featured,
       fields.unit || null,
+      fields.backlog,
     ]
   );
   return {
@@ -87,13 +90,14 @@ export async function updateAttribute(
   fields: AttributeFields
 ): Promise<ResultSetHeader> {
   const [result] = await pool.query<ResultSetHeader>(
-    "UPDATE attributes SET name = ?, data_type = ?, options = ?, featured = ?, unit = ? WHERE id = ? AND user_id = ?",
+    "UPDATE attributes SET name = ?, data_type = ?, options = ?, featured = ?, unit = ?, backlog = ? WHERE id = ? AND user_id = ?",
     [
       fields.name,
       fields.dataType,
       storedOptions(fields),
       fields.featured,
       fields.unit || null,
+      fields.backlog,
       id,
       userId,
     ]

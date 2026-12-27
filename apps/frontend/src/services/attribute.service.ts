@@ -1,7 +1,10 @@
 import { apiClient } from "./apiClient";
 import type { Attribute } from "shared";
 
-export type AttributeInput = Pick<Attribute, "name" | "dataType" | "options" | "featured" | "unit">;
+export type AttributeInput = Pick<
+  Attribute,
+  "name" | "dataType" | "options" | "featured" | "unit" | "backlog"
+>;
 
 export async function getAttributes(): Promise<Attribute[]> {
   const response = await apiClient.get<Attribute[]>("/attributes");

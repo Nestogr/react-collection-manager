@@ -2,14 +2,26 @@ import { ROUTES } from "./routes";
 
 const SEARCH_KEY = "collection.search";
 const ORDER_KEY = "collection.order";
+const PATH_KEY = "collection.path";
 
-export function rememberCollectionView(search: string, itemIds: number[]) {
+// Item pages go back and step through the list they were opened from.
+export function rememberCollectionView(
+  search: string,
+  itemIds: number[],
+  path: string = ROUTES.collection
+) {
+  sessionStorage.setItem(PATH_KEY, path);
   sessionStorage.setItem(SEARCH_KEY, search);
   sessionStorage.setItem(ORDER_KEY, JSON.stringify(itemIds));
 }
 
-export function collectionBackPath(): string {
-  return `${ROUTES.collection}${sessionStorage.getItem(SEARCH_KEY) ?? ""}`;
+/** Where an item page goes back to, and the translation key that names it. */
+export function collectionBack() {
+  const path = sessionStorage.getItem(PATH_KEY) ?? ROUTES.collection;
+  return {
+    to: `${path}${sessionStorage.getItem(SEARCH_KEY) ?? ""}`,
+    labelKey: path === ROUTES.backlog ? "backlog.back" : "collection.back",
+  };
 }
 
 export function collectionNeighbours(itemId: number): {

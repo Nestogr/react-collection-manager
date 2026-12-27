@@ -43,7 +43,8 @@
     "organize": "Organizar",
     "stats": "Resumen",
     "data": "Importar y exportar",
-    "users": "Usuarios"
+    "users": "Usuarios",
+    "backlog": "Backlog"
   },
   "dataTypes": {
     "text": {
@@ -137,7 +138,10 @@
     "featuredBadge": "Se muestra en las tarjetas",
     "unitLabel": "Moneda o unidad de medida",
     "unitPlaceholder": "€, segundos, kg…",
-    "unitHint": "Se muestra después del número, en los artículos y en las estadísticas."
+    "unitHint": "Se muestra después del número, en los artículos y en las estadísticas.",
+    "backlogLabel": "Incluir en el Backlog",
+    "backlogHint": "Permite seguir en la pestaña Backlog qué items lo tienen marcado y cuáles no.",
+    "backlogBadge": "En el Backlog"
   },
   "items": {
     "new": "Nuevo artículo",
@@ -255,7 +259,8 @@
     "OWN_ROLE_LOCKED": "No puedes cambiar tu propio rol.",
     "OWN_ACCOUNT_LOCKED": "No puedes eliminar tu propia cuenta.",
     "REPORT_NAME_TAKEN": "Ya existe una estadística con este nombre.",
-    "REPORT_ATTRIBUTE_TYPE": "Ese cálculo no funciona con este tipo de atributo."
+    "REPORT_ATTRIBUTE_TYPE": "Ese cálculo no funciona con este tipo de atributo.",
+    "ATTRIBUTE_NOT_IN_BACKLOG": "Este atributo no está en el Backlog para este item."
   },
   "collection": {
     "title": "Colección",
@@ -490,5 +495,34 @@
     "brokenEditing": "Parte de lo que usaba ya no existe y se ha quitado o sustituido. Revisa el cálculo, la categoría y las condiciones antes de guardar.",
     "showOnHome": "Mostrar en la colección (pantalla de inicio)",
     "onHome": "En la colección"
+  },
+  "backlog": {
+    "title": "Backlog",
+    "description": "Lo que ya has completado y lo que te queda, por categoría y atributo.",
+    "loading": "Cargando el backlog…",
+    "loadError": "No se ha podido cargar el backlog.",
+    "attribute": "Atributo",
+    "show": "Mostrar",
+    "filters": {
+      "all": "Todos",
+      "pending": "Pendientes",
+      "done": "Completados"
+    },
+    "progress": "{{done}} de {{total}} completados",
+    "percent": "{{percent}} %",
+    "done": "{{attribute}}: Sí",
+    "pending": "{{attribute}}: No",
+    "toggle": "{{attribute}}: {{name}}",
+    "saveError": "No se ha podido guardar el cambio.",
+    "noAttributesTitle": "Todavía no hay nada en el Backlog",
+    "noAttributesDescription": "Activa «Incluir en el Backlog» en un atributo de tipo Sí / No, como «Leído».",
+    "goToAttributes": "Ir a Atributos",
+    "unassignedTitle": "Ninguna categoría usa esos atributos",
+    "unassignedDescription": "Asigna a una categoría un atributo que esté incluido en el Backlog.",
+    "goToCategories": "Ir a Categorías",
+    "noItems": "Esta categoría todavía no tiene items.",
+    "allDone": "No queda nada pendiente.",
+    "noneDone": "Aún no has completado ninguno.",
+    "back": "Volver al Backlog"
   }
 }
