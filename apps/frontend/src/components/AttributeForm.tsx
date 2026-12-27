@@ -12,6 +12,7 @@ export interface AttributeFormValues {
   options: string[];
   featured: boolean;
   unit: string;
+  backlog: boolean;
 }
 
 function parseOptions(text: string): string[] {
@@ -37,6 +38,7 @@ export function AttributeForm({
   const [optionsError, setOptionsError] = useState<string | null>(null);
   const [featured, setFeatured] = useState(initialValues?.featured ?? false);
   const [unit, setUnit] = useState(initialValues?.unit ?? "");
+  const [backlog, setBacklog] = useState(initialValues?.backlog ?? false);
   const unitId = useId();
   const typeHintId = useId();
   const typeGroupName = useId();
@@ -74,6 +76,7 @@ export function AttributeForm({
           options: dataType === "list" ? parseOptions(optionsText) : [],
           featured,
           unit: dataType === "number" ? unit.trim() : "",
+          backlog: dataType === "boolean" && backlog,
         })
       }
     >
@@ -151,6 +154,21 @@ export function AttributeForm({
           />
           <p className="text-sm text-muted">{t("attributes.optionsHint")}</p>
         </Field>
+      )}
+
+      {dataType === "boolean" && (
+        <label className="flex cursor-pointer items-start gap-2 text-sm text-ink">
+          <input
+            type="checkbox"
+            checked={backlog}
+            onChange={(event) => setBacklog(event.target.checked)}
+            className="mt-0.5 size-4 accent-accent"
+          />
+          <span>
+            {t("attributes.backlogLabel")}
+            <span className="block text-muted">{t("attributes.backlogHint")}</span>
+          </span>
+        </label>
       )}
 
       <label className="flex cursor-pointer items-start gap-2 text-sm text-ink">

@@ -15,5 +15,7 @@ export interface Attribute {
   featured: boolean;
   /** Written after number values, such as € or s; empty when there is none. */
   unit: string;
+  /** Only on boolean attributes: items are tracked as pending or done in the backlog. */
+  backlog: boolean;
   categoryIds: number[];
 }

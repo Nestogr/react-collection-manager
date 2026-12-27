@@ -30,6 +30,14 @@ export async function getAttributesByItem(
   return rows.map(mapItemAttributeValueWithAttribute);
 }
 
+export async function saveValue(itemId: number, attributeId: number, value: string) {
+  await pool.query(
+    `INSERT INTO item_attribute_values (item_id, attribute_id, value) VALUES (?, ?, ?)
+       ON DUPLICATE KEY UPDATE value = ?`,
+    [itemId, attributeId, value, value]
+  );
+}
+
 // The values some item can show: those of a category that still has the attribute.
 export async function getValuesByAttribute(attributeId: number): Promise<string[]> {
   const [rows] = await pool.query<RowDataPacket[]>(

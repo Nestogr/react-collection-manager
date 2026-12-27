@@ -4,5 +4,6 @@ import { ItemAttributeValueController } from "../controllers/item-attribute-valu
 const router = Router();
 
 router.get("/:itemId/attributes", ItemAttributeValueController.list);
+router.put("/:itemId/attributes/:attributeId", ItemAttributeValueController.mark);
 
 export default router;

@@ -35,6 +35,7 @@ CREATE TABLE IF NOT EXISTS attributes
     options   TEXT,
     featured  BOOLEAN                                                             NOT NULL DEFAULT FALSE,
     unit      VARCHAR(20)                                                         NULL,
+    backlog   BOOLEAN                                                             NOT NULL DEFAULT FALSE,
     FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
     UNIQUE KEY unique_attribute_name (user_id, name)
 );

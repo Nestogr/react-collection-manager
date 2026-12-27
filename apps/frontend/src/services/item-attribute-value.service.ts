@@ -7,3 +7,7 @@ export async function getItemAttributeValueMap(itemId: number): Promise<Map<numb
   );
   return new Map(response.data.map((entry) => [entry.attributeId, entry.value]));
 }
+
+export async function markItem(itemId: number, attributeId: number, done: boolean) {
+  await apiClient.put(`/items/${itemId}/attributes/${attributeId}`, { done });
+}

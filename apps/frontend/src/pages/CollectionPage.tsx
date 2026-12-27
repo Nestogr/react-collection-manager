@@ -1,15 +1,7 @@
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Link, useSearchParams } from "react-router";
 import { useTranslation } from "react-i18next";
-import {
-  ArrowDownNarrowWide,
-  ArrowUpNarrowWide,
-  CheckSquare,
-  LayoutGrid,
-  Plus,
-  Search,
-  Table,
-} from "lucide-react";
+import { ArrowDownNarrowWide, ArrowUpNarrowWide, CheckSquare, Plus, Search } from "lucide-react";
 import type { AttributeFilter, Item, Report } from "shared";
 import { AttributeFilters } from "../components/AttributeFilters";
 import { BulkBar } from "../components/BulkBar";
@@ -23,8 +15,11 @@ import { LoadingMessage } from "../components/LoadingMessage";
 import { NoCategoriesState } from "../components/NoCategoriesState";
 import { PageHeader } from "../components/PageHeader";
 import { RetryAlert } from "../components/RetryAlert";
+import { ShowMore } from "../components/ShowMore";
+import { ViewToggle } from "../components/ViewToggle";
 import { useToast } from "../context/toastContext";
 import { useAsync, type AsyncState } from "../hooks/useAsync";
+import { useRememberList } from "../hooks/useRememberList";
 import { getApiErrorMessage } from "../services/apiClient";
 import { getCategoryAttributes } from "../services/category-attribute.service";
 import { loadSnapshot, type Snapshot } from "../services/collection.service";
@@ -41,7 +36,6 @@ import {
   serializeFilter,
   sortItems,
 } from "../utils/collectionFilters";
-import { rememberCollectionView } from "../utils/collectionSession";
 import { findCategoryParam, newItemPath } from "../utils/routes";
 
 const PAGE_SIZE = 48;
@@ -204,7 +198,6 @@ function CollectionGrid({
   const homeReports = retriedReports ?? reports;
   const shownItems = visibleItems.slice(0, limit);
   const search = searchParams.toString();
-  const visibleKey = visibleItems.map((item) => item.id).join(",");
   const hasActiveFilters =
     query !== "" ||
     categoryId !== null ||
@@ -212,12 +205,7 @@ function CollectionGrid({
     onlyFavorites ||
     filters.some((filter) => filter.value.trim() !== "");
 
-  useEffect(() => {
-    rememberCollectionView(
-      search ? `?${search}` : "",
-      visibleKey === "" ? [] : visibleKey.split(",").map(Number)
-    );
-  }, [search, visibleKey]);
+  useRememberList(search, visibleItems);
 
   useEffect(() => {
     if (queryTimer.current !== undefined || urlQuery === lastWrittenQuery.current) return;
@@ -500,26 +488,10 @@ function CollectionGrid({
             <CheckSquare size={16} aria-hidden="true" />
             {selecting ? t("bulk.done") : t("bulk.select")}
           </button>
-          <div role="group" aria-label={t("collection.view")} className="flex gap-1">
-            <button
-              type="button"
-              aria-pressed={!isTable}
-              onClick={() => updateFilter("view", null)}
-              aria-label={t("collection.viewGrid")}
-              className={`${buttonStyles.icon} ${!isTable ? "bg-slate-100 text-ink" : ""}`}
-            >
-              <LayoutGrid size={18} aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              aria-pressed={isTable}
-              onClick={() => updateFilter("view", "table")}
-              aria-label={t("collection.viewTable")}
-              className={`${buttonStyles.icon} ${isTable ? "bg-slate-100 text-ink" : ""}`}
-            >
-              <Table size={18} aria-hidden="true" />
-            </button>
-          </div>
+          <ViewToggle
+            isTable={isTable}
+            onChange={(table) => updateFilter("view", table ? "table" : null)}
+          />
         </div>
       </div>
 
@@ -581,20 +553,11 @@ function CollectionGrid({
             ))}
           </ul>
         )}
-        {shownItems.length < visibleItems.length && (
-          <div className="mt-6 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setLimit((current) => current + PAGE_SIZE)}
-              className={buttonStyles.secondary}
-            >
-              {t("collection.showMore", {
-                shown: shownItems.length,
-                total: visibleItems.length,
-              })}
-            </button>
-          </div>
-        )}
+        <ShowMore
+          shown={shownItems.length}
+          total={visibleItems.length}
+          onClick={() => setLimit((current) => current + PAGE_SIZE)}
+        />
       </div>
     </>
   );

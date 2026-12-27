@@ -93,6 +93,7 @@ function readAttributeInput(raw: unknown): AttributeFields {
       dataType === "number"
         ? (readOptionalText(body.unit, "unit", MAX_ATTRIBUTE_UNIT_LENGTH) ?? "")
         : "",
+    backlog: dataType === "boolean" && readBoolean(body.backlog, "backlog", false),
   };
 }
 

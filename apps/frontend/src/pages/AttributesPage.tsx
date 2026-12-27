@@ -21,6 +21,7 @@ const REQUESTS: ListRequests<Attribute, AttributeFormValues> = {
     attribute.dataType === values.dataType &&
     attribute.featured === values.featured &&
     attribute.unit === values.unit &&
+    attribute.backlog === values.backlog &&
     attribute.options.join("\n") === values.options.join("\n"),
 };
 

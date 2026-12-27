@@ -6,6 +6,7 @@ import {
   LayoutGrid,
   Languages,
   ListChecks,
+  ListTodo,
   LogOut,
   Users,
   type LucideIcon,
@@ -124,6 +125,12 @@ export function Sidebar({ id, isDrawer, isOpen, firstLinkRef, onClose, onNavigat
           label={t("nav.collection")}
           highlighted={isOnItemPage}
           linkRef={firstLinkRef}
+          onNavigate={onNavigate}
+        />
+        <SidebarNavLink
+          to={ROUTES.backlog}
+          icon={ListTodo}
+          label={t("nav.backlog")}
           onNavigate={onNavigate}
         />
       </ul>
